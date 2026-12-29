@@ -363,6 +363,16 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      align-items: end;
+    }
+
+    .custom-input-extra {
+      margin-top: 6px;
+    }
+
+    .form-group select {
+      min-height: 44px;
+      cursor: pointer;
     }
 
     .dual-inputs.single {
@@ -1023,19 +1033,9 @@
 
         <div class="dual-inputs" style="margin-bottom:12px;">
           <div class="form-group" style="margin-bottom:0;">
-            <label for="prodCategory">Categoría</label>
-            <input type="text" id="prodCategory" list="categorySuggestions" placeholder="Ej. Carnes" required />
-            <datalist id="categorySuggestions">
-              <option value="Carnes"></option>
-              <option value="Panadería"></option>
-              <option value="Lácteos"></option>
-              <option value="Congelados"></option>
-              <option value="Verduras"></option>
-              <option value="Abarrotes"></option>
-              <option value="Bebidas"></option>
-              <option value="Empaques"></option>
-              <option value="Insumos"></option>
-            </datalist>
+            <label for="prodCategorySelect">Categoría</label>
+            <select id="prodCategorySelect" onchange="onSelectChange('prodCategorySelect','prodCategoryCustom', false)" required></select>
+            <input type="text" id="prodCategoryCustom" class="custom-input-extra hidden" placeholder="Escribe la nueva categoría..." />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label for="prodCost">Costo por unidad completa ($)</label>
@@ -1046,18 +1046,9 @@
         <div class="sub-section">
           <div class="sub-section-title">Presentación: Producto Completo y Abierto</div>
           <div class="form-group">
-            <label for="prodCompleteUnit">Unidad completa</label>
-            <input type="text" id="prodCompleteUnit" list="completeUnitList" value="Caja" placeholder="Caja, Paquete, Bolsa, Bidón..." oninput="updateCostPreview()" required />
-            <datalist id="completeUnitList">
-              <option value="Caja"></option>
-              <option value="Paquete"></option>
-              <option value="Bolsa"></option>
-              <option value="Bidón"></option>
-              <option value="Costal"></option>
-              <option value="Pieza"></option>
-              <option value="Kg"></option>
-              <option value="Litro"></option>
-            </datalist>
+            <label for="prodCompleteUnitSelect">Unidad completa</label>
+            <select id="prodCompleteUnitSelect" onchange="onSelectChange('prodCompleteUnitSelect','prodCompleteUnitCustom', true)" required></select>
+            <input type="text" id="prodCompleteUnitCustom" class="custom-input-extra hidden" placeholder="Ej. Cubeta, Rollo, Garrafón..." oninput="updateCostPreview()" />
           </div>
 
           <label class="switch-row">
@@ -1068,17 +1059,9 @@
           <div id="openFieldsWrap">
             <div class="dual-inputs">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="prodOpenUnit">Unidad abierta</label>
-                <input type="text" id="prodOpenUnit" list="openUnitList" value="piezas" placeholder="piezas, kg, g, L..." oninput="updateCostPreview()" />
-                <datalist id="openUnitList">
-                  <option value="piezas"></option>
-                  <option value="bolsas"></option>
-                  <option value="rebanadas"></option>
-                  <option value="kg"></option>
-                  <option value="g"></option>
-                  <option value="L"></option>
-                  <option value="ml"></option>
-                </datalist>
+                <label for="prodOpenUnitSelect">Unidad abierta</label>
+                <select id="prodOpenUnitSelect" onchange="onSelectChange('prodOpenUnitSelect','prodOpenUnitCustom', true)"></select>
+                <input type="text" id="prodOpenUnitCustom" class="custom-input-extra hidden" placeholder="Ej. porciones, tazas..." oninput="updateCostPreview()" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label for="prodEquiv" id="equivLabel">Piezas por Caja</label>
@@ -1619,29 +1602,113 @@ function roundRect(ctx, x, y, w, h, r) {
 /* =========================================================
    MODALS: ADD/EDIT PRODUCT & QUICK ENTRY
    ========================================================= */
+const DEFAULT_CATEGORIES = [
+  'Aderezos y Abarrotes', 'Bebidas', 'Carnes', 'Congelados',
+  'Empaques', 'Insumos', 'Lácteos', 'Limpieza', 'Panadería', 'Verduras', 'General'
+];
+
+const DEFAULT_COMPLETE_UNITS = [
+  'Caja', 'Paquete', 'Bolsa', 'Galón', 'Bidón', 'Botella',
+  'Bote', 'Charola', 'Costal', 'Pieza', 'pz', 'Kg', 'Litro', 'L'
+];
+
+const DEFAULT_OPEN_UNITS = [
+  'piezas', 'pz', 'kg', 'g', 'L', 'Litro', 'ml', 'oz',
+  'bolsas', 'paquetes', 'rebanadas'
+];
+
+function populateSelectWithOptions(selectId, customInputId, baseOptions, currentValue, customLabel) {
+  const sel = document.getElementById(selectId);
+  const customInput = document.getElementById(customInputId);
+  const seen = new Set();
+  const list = [];
+
+  const addUnique = (val) => {
+    const clean = String(val || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      list.push(clean);
+    }
+  };
+
+  baseOptions.forEach(addUnique);
+  const valTrim = String(currentValue || '').trim();
+  if (valTrim) addUnique(valTrim);
+
+  sel.innerHTML = list.map(opt =>
+    `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`
+  ).join('') + `<option value="__custom__">${escapeHtml(customLabel)}</option>`;
+
+  // Match case-insensitively to existing option if available
+  let matched = list.find(o => o.toLowerCase() === valTrim.toLowerCase());
+  if (matched) {
+    sel.value = matched;
+    customInput.value = '';
+    customInput.classList.add('hidden');
+    customInput.required = false;
+  } else {
+    sel.value = list[0] || '__custom__';
+    customInput.value = '';
+    customInput.classList.add('hidden');
+    customInput.required = false;
+  }
+}
+
+function onSelectChange(selectId, customInputId, refreshPreview) {
+  const sel = document.getElementById(selectId);
+  const customInput = document.getElementById(customInputId);
+  const isCustom = sel.value === '__custom__';
+  customInput.classList.toggle('hidden', !isCustom);
+  customInput.required = isCustom;
+  if (isCustom) {
+    setTimeout(() => customInput.focus(), 50);
+  } else {
+    customInput.value = '';
+  }
+  if (refreshPreview) updateCostPreview();
+}
+
+function getSelectOrCustomValue(selectId, customInputId, fallback) {
+  const sel = document.getElementById(selectId);
+  const customInput = document.getElementById(customInputId);
+  if (sel.value === '__custom__') {
+    return customInput.value.trim() || fallback;
+  }
+  return sel.value.trim() || fallback;
+}
+
 function openProductModal(id = null) {
   const form = document.getElementById('productForm');
   form.reset();
   document.getElementById('prodId').value = id || '';
+
+  // Combine user's existing catalog categories with default categories
+  const dynamicCats = Array.from(new Set([
+    ...state.products.map(x => x.category),
+    ...DEFAULT_CATEGORIES
+  ])).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
 
   if (id) {
     const p = state.products.find(x => x.id === id);
     if (!p) return;
     document.getElementById('modalTitle').textContent = 'Editar Producto';
     document.getElementById('prodName').value = p.name;
-    document.getElementById('prodCategory').value = p.category;
+    populateSelectWithOptions('prodCategorySelect', 'prodCategoryCustom', dynamicCats, p.category, '+ Otra categoría (escribir)...');
     document.getElementById('prodCost').value = p.cost;
-    document.getElementById('prodCompleteUnit').value = p.completeUnit;
+    populateSelectWithOptions('prodCompleteUnitSelect', 'prodCompleteUnitCustom', DEFAULT_COMPLETE_UNITS, p.completeUnit, '+ Otra unidad (escribir)...');
     document.getElementById('prodHasOpen').checked = p.hasOpen;
-    document.getElementById('prodOpenUnit').value = p.openUnit;
+    populateSelectWithOptions('prodOpenUnitSelect', 'prodOpenUnitCustom', DEFAULT_OPEN_UNITS, p.openUnit || 'piezas', '+ Otra unidad (escribir)...');
     document.getElementById('prodEquiv').value = p.equiv;
     document.getElementById('initialQtySection').classList.add('hidden');
   } else {
     document.getElementById('modalTitle').textContent = 'Agregar Producto';
-    document.getElementById('prodCategory').value = activeCategory !== 'Todas' ? activeCategory : 'Carnes';
-    document.getElementById('prodCompleteUnit').value = 'Caja';
+    const defCat = activeCategory !== 'Todas' ? activeCategory : (dynamicCats[0] || 'Carnes');
+    populateSelectWithOptions('prodCategorySelect', 'prodCategoryCustom', dynamicCats, defCat, '+ Otra categoría (escribir)...');
+    populateSelectWithOptions('prodCompleteUnitSelect', 'prodCompleteUnitCustom', DEFAULT_COMPLETE_UNITS, 'Caja', '+ Otra unidad (escribir)...');
     document.getElementById('prodHasOpen').checked = true;
-    document.getElementById('prodOpenUnit').value = 'piezas';
+    populateSelectWithOptions('prodOpenUnitSelect', 'prodOpenUnitCustom', DEFAULT_OPEN_UNITS, 'piezas', '+ Otra unidad (escribir)...');
     document.getElementById('prodEquiv').value = '40';
     document.getElementById('prodIniComp').value = '0';
     document.getElementById('prodIniAb').value = '0';
@@ -1658,12 +1725,14 @@ function toggleOpenFields() {
   document.getElementById('openFieldsWrap').classList.toggle('hidden', !checked);
   document.getElementById('wrapModalIniAb').classList.toggle('hidden', !checked);
   document.getElementById('initModalGrid').classList.toggle('single', !checked);
+  const openCustom = document.getElementById('prodOpenUnitCustom');
+  if (!checked) openCustom.required = false;
   updateCostPreview();
 }
 
 function updateCostPreview() {
-  const compUnit = document.getElementById('prodCompleteUnit').value.trim() || 'Caja';
-  const openUnit = document.getElementById('prodOpenUnit').value.trim() || 'piezas';
+  const compUnit = getSelectOrCustomValue('prodCompleteUnitSelect', 'prodCompleteUnitCustom', 'Caja');
+  const openUnit = getSelectOrCustomValue('prodOpenUnitSelect', 'prodOpenUnitCustom', 'piezas');
   const equiv = Math.max(0.0001, parseFloat(document.getElementById('prodEquiv').value) || 1);
   const cost = Math.max(0, parseFloat(document.getElementById('prodCost').value) || 0);
 
@@ -1680,11 +1749,11 @@ function saveProductForm(e) {
   const hasOpen = document.getElementById('prodHasOpen').checked;
   const data = {
     name: document.getElementById('prodName').value.trim(),
-    category: document.getElementById('prodCategory').value.trim() || 'General',
+    category: getSelectOrCustomValue('prodCategorySelect', 'prodCategoryCustom', 'General'),
     cost: Math.max(0, parseFloat(document.getElementById('prodCost').value) || 0),
-    completeUnit: document.getElementById('prodCompleteUnit').value.trim() || 'Caja',
+    completeUnit: getSelectOrCustomValue('prodCompleteUnitSelect', 'prodCompleteUnitCustom', 'Caja'),
     hasOpen,
-    openUnit: hasOpen ? (document.getElementById('prodOpenUnit').value.trim() || 'piezas') : '',
+    openUnit: hasOpen ? getSelectOrCustomValue('prodOpenUnitSelect', 'prodOpenUnitCustom', 'piezas') : '',
     equiv: hasOpen ? Math.max(0.01, parseFloat(document.getElementById('prodEquiv').value) || 1) : 1
   };
 

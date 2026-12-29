@@ -1,0 +1,67 @@
+name: Compilar APK - Inventarios Hamburguesas Tancitaro
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Generar APK Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 4. Organizar carpetas y configuracion
+        run: |
+          mkdir -p www assets
+          for f in index.html logo.png; do [ -f "$f" ] && [ ! -f "www/$f" ] && mv "$f" "www/$f" || true; done
+          for f in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do [ -f "$f" ] && [ ! -f "assets/$f" ] && mv "$f" "assets/$f" || true; done
+          node -e 'const fs=require("fs"); if(!fs.existsSync("package.json")){fs.writeFileSync("package.json", JSON.stringify({name:"inventarios-hamburguesas-tancitaro",version:"1.0.0",private:true,dependencies:{"@capacitor/android":"^6.2.0","@capacitor/core":"^6.2.0","@capacitor/filesystem":"^6.0.1","@capacitor/share":"^6.0.2","@capacitor/status-bar":"^6.0.2","xlsx":"^0.18.5"},devDependencies:{"@capacitor/assets":"^3.0.5","@capacitor/cli":"^6.2.0"}},null,2));} if(!fs.existsSync("capacitor.config.json")){fs.writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.hamburguesastancitaro.inventarios",appName:"Inventarios Hamburguesas Tancítaro",webDir:"www",server:{androidScheme:"https"},plugins:{StatusBar:{style:"DARK",backgroundColor:"#D91E18",overlaysWebView:false}}},null,2));}'
+
+      - name: 5. Instalar dependencias y empaquetar Excel offline
+        run: |
+          npm install
+          if [ -f node_modules/xlsx/dist/xlsx.full.min.js ]; then
+            cp node_modules/xlsx/dist/xlsx.full.min.js www/xlsx.full.min.js
+          fi
+
+      - name: 6. Crear proyecto Android e iconos de Tancitaro
+        run: |
+          rm -rf android
+          npx cap add android
+          if [ -f assets/icon-only.png ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --splashBackgroundColor '#ffffff'
+          fi
+          npx cap sync android
+
+      - name: 7. Compilar APK instalable
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 8. Preparar APK final
+        run: |
+          mkdir -p release-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Inventarios-Hamburguesas-Tancitaro.apk
+
+      - name: 9. Guardar APK para descarga
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inventarios-Hamburguesas-Tancitaro-APK
+          path: release-apk/Inventarios-Hamburguesas-Tancitaro.apk
+          retention-days: 30

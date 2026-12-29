@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Inventarios Hamburguesas Tancítaro</title>
+  <meta name="description" content="Control de inventario mensual con producto completo y abierto, costo final y exportación a Excel para Hamburguesas Tancítaro." />
+  <meta name="theme-color" content="#D91E18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tancítaro Inv" />
+  <!-- SheetJS empaquetado localmente dentro del APK para importar .xlsx 100% sin internet -->
+  <script src="./xlsx.full.min.js" defer></script>
+  <style>
+    :root {
+      --red: #D91E18;
+      --red-dark: #B01510;
+      --red-soft: #FEF2F2;
+      --yellow: #F9D423;
+      --yellow-soft: #FEF9C3;
+      --green: #059669;
+      --green-dark: #047857;
+      --green-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --blue: #2563EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --radius: 16px;
+      --shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+      --nav-h: 66px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + 84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(176, 21, 16, 0.28);
+    }
+
+    .header-row {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-wrap {
+      background: #fff;
+      border-radius: 12px;
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      flex-shrink: 0;
+      height: 48px;
+      width: 82px;
+      overflow: hidden;
+    }
+
+    .brand-logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-titles {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--yellow);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .period-pill {
+      margin-top: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.26);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    /* Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 12px 0;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.4px;
+    }
+
+    .kpi-value.red { color: var(--red); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.dark { color: var(--text); }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Search & Chips */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(217, 30, 24, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #374151;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    /* Product Cards */
+    .product-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title-wrap { flex: 1; min-width: 0; }
+
+    .card-name {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cat-badge {
+      background: var(--yellow-soft);
+      color: #92400E;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F9FAFB;
+      color: #4B5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn.danger:active { background: var(--red-soft); color: var(--red); }
+
+    /* Inventory Rows inside card */
+    .inv-block {
+      background: #F9FAFB;
+      border: 1px solid #ECEEF2;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .inv-block.entradas {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+    }
+
+    .inv-block.final {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .inv-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .inv-block-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #374151;
+    }
+
+    .inv-block.entradas .inv-block-title { color: #065F46; }
+    .inv-block.final .inv-block-title { color: #92400E; }
+
+    .btn-sum-entry {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sum-entry:active { background: var(--green-dark); transform: scale(0.97); }
+
+    .dual-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dual-inputs.single {
+      grid-template-columns: 1fr;
+    }
+
+    .field-mini label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-mini input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+    }
+
+    .field-mini input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(217, 30, 24, 0.14);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-pill span:first-child {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .stat-pill.used strong { color: var(--green-dark); }
+    .stat-pill.warn strong { color: #DC2626; }
+    .stat-pill.cost { text-align: right; }
+    .stat-pill.cost strong { color: var(--red); font-size: 16px; }
+
+    .warn-note {
+      width: 100%;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Section Cards (Report & Settings) */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: -4px 0 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, opacity 0.12s;
+    }
+    .btn:active { transform: scale(0.985); }
+
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-excel { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+    .btn-whatsapp { background: #16A34A; color: #fff; }
+    .btn-secondary { background: #F3F4F6; color: var(--text); border: 1px solid var(--border); }
+    .btn-warning { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+    .btn-danger-outline { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stack-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Chart */
+    .chart-toggle {
+      display: inline-flex;
+      background: #F3F4F6;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .chart-toggle button {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chart-toggle button.active {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    #categoryChart {
+      width: 100%;
+      display: block;
+    }
+
+    /* Report Table List */
+    .used-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .used-row:last-child { border-bottom: none; }
+
+    .used-left strong {
+      display: block;
+      font-size: 14.5px;
+    }
+
+    .used-left small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .used-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .used-right strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 14.5px;
+    }
+
+    .used-right small {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(217, 30, 24, 0.12);
+    }
+
+    .sub-section {
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 9px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .calc-preview {
+      background: var(--yellow-soft);
+      color: #854D0E;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(217, 30, 24, 0.42);
+      cursor: pointer;
+      z-index: 45;
+    }
+    .fab:active { transform: scale(0.94); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--red); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.56);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #F3F4F6;
+      font-size: 20px;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    /* Tabs */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px dashed #D1D5DB;
+      color: var(--muted);
+    }
+    .empty-state h4 { margin: 0 0 6px; color: var(--text); }
+
+    .logo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .logo-preview-box img {
+      width: 84px;
+      height: 52px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand-logo-wrap">
+        <img id="headerLogo" src="./logo.png" alt="Logo Hamburguesas Tancítaro" />
+      </div>
+      <div class="brand-titles">
+        <div class="brand-kicker">
+          <span>CONTROL DE INVENTARIOS</span>
+        </div>
+        <div class="brand-name">Inventarios Hamburguesas Tancítaro</div>
+        <button class="period-pill" id="headerPeriodBtn" type="button" onclick="switchTab('gestion')">
+          <span id="headerPeriodText">2026-12</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: INVENTARIO -->
+    <section id="tab-inventario" class="tab-pane active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Costo Inv. Final</div>
+          <div class="kpi-value red" id="kpiFinalCost">$0.00</div>
+          <div class="kpi-sub" id="kpiProdCount">0 productos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Utilizado en el mes</div>
+          <div class="kpi-value green" id="kpiUsedCost">$0.00</div>
+          <div class="kpi-sub">Costo consumido</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Buscar producto (ej. Carne gruesa, Pan...)" oninput="renderInventory()" />
+      </div>
+
+      <div class="chips-scroll" id="categoryChips"></div>
+      <div id="inventoryList"></div>
+    </section>
+
+    <!-- TAB 2: REPORTE -->
+    <section id="tab-reporte" class="tab-pane">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Resumen Mensual</span>
+          <span style="font-size:12px;color:var(--muted);" id="reportPeriodLabel"></span>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:10px;">
+          <div class="kpi-card" style="background:var(--red-soft);border-color:#FECACA;">
+            <div class="kpi-label">Costo Inv. Final</div>
+            <div class="kpi-value red" id="repFinalCost">$0.00</div>
+          </div>
+          <div class="kpi-card" style="background:var(--green-soft);border-color:#A7F3D0;">
+            <div class="kpi-label">Utilizado Mes</div>
+            <div class="kpi-value green" id="repUsedCost">$0.00</div>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Costo Inv. Inicial</div>
+            <div class="kpi-value dark" style="font-size:17px;" id="repInitCost">$0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Costo Entradas</div>
+            <div class="kpi-value dark" style="font-size:17px;" id="repEntCost">$0.00</div>
+          </div>
+        </div>
+        <div class="stack-gap">
+          <button class="btn btn-excel" type="button" onclick="exportToExcel()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+            Guardar Reporte en Excel (.xlsx)
+          </button>
+          <button class="btn btn-whatsapp" type="button" onclick="copyWhatsAppSummary()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Resumen para WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Costo por Categoría</span>
+          <div class="chart-toggle">
+            <button id="chartBtnFinal" class="active" type="button" onclick="setChartMode('final')">Inv. Final</button>
+            <button id="chartBtnUsed" type="button" onclick="setChartMode('used')">Utilizado</button>
+          </div>
+        </div>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Productos Utilizados en el Mes</span>
+          <span style="font-size:12px;color:var(--muted);" id="usedItemsCount">0 artículos</span>
+        </div>
+        <div id="usedItemsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GESTIÓN -->
+    <section id="tab-gestion" class="tab-pane">
+      <!-- PWA Install banner (shown when installable) -->
+      <div id="installPanel" class="panel hidden" style="border-color:#FECACA;background:var(--red-soft);">
+        <div class="panel-title" style="color:var(--red);">Instalar App en tu celular</div>
+        <p class="panel-desc" style="color:#7F1D1D;">Agrega <strong>Inventarios Hamburguesas Tancítaro</strong> a tu pantalla de inicio para usarla sin internet como app nativa.</p>
+        <button class="btn btn-primary" type="button" id="installPwaBtn">Instalar Aplicación</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Periodo y Sucursal</div>
+        <div class="dual-inputs">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cfgMonth">Mes de inventario</label>
+            <input type="month" id="cfgMonth" onchange="saveSettings()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cfgBranch">Sucursal (opcional)</label>
+            <input type="text" id="cfgBranch" placeholder="Ej. Matriz / Centro" oninput="saveSettings()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Catálogo en Excel</div>
+        <p class="panel-desc">Descarga la plantilla oficial con columnas de producto completo y abierto, llena tu catálogo en Excel e impórtalo aquí.</p>
+        <div class="stack-gap">
+          <button class="btn btn-secondary" type="button" onclick="downloadTemplate()">
+            Descargar Plantilla Excel (.xlsx)
+          </button>
+          <button class="btn btn-primary" type="button" onclick="document.getElementById('importFileInput').click()">
+            Importar Catálogo (.xlsx o .csv)
+          </button>
+          <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportFile(event)" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Cierre de Mes</div>
+        <p class="panel-desc">Pasa tu <strong>Inventario Final</strong> actual como <strong>Inventario Inicial</strong> del mes siguiente y reinicia Entradas y Final a 0.</p>
+        <button class="btn btn-warning" type="button" onclick="closeMonthAndRollover()">
+          Cerrar Mes e Iniciar el Siguiente
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Logo de la Aplicación</div>
+        <div class="logo-preview-box">
+          <img id="settingsLogoPreview" src="./logo.png" alt="Logo actual" />
+          <div style="font-size:12.5px;color:var(--muted);">Logotipo oficial integrado de <strong>Hamburguesas Tancítaro</strong>. Puedes cambiarlo si lo necesitas.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="document.getElementById('logoFileInput').click()">Cambiar imagen</button>
+          <button class="btn btn-secondary" type="button" onclick="resetOfficialLogo()">Restaurar oficial</button>
+        </div>
+        <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Respaldo y Datos</div>
+        <div class="stack-gap">
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" onclick="exportBackupJson()">Guardar respaldo</button>
+            <button class="btn btn-secondary" type="button" onclick="document.getElementById('backupInput').click()">Restaurar respaldo</button>
+          </div>
+          <input type="file" id="backupInput" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" onclick="loadSampleData()">Cargar ejemplos</button>
+            <button class="btn btn-danger-outline" type="button" onclick="clearAllProducts()">Vaciar catálogo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Add Button -->
+  <button class="fab" id="fabAdd" type="button" aria-label="Agregar producto" onclick="openProductModal()">+</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-inventario" type="button" onclick="switchTab('inventario')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>Inventario</span>
+    </button>
+    <button class="nav-btn" id="nav-reporte" type="button" onclick="switchTab('reporte')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>Reporte</span>
+    </button>
+    <button class="nav-btn" id="nav-gestion" type="button" onclick="switchTab('gestion')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Gestión</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add / Edit Product -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Agregar Producto</h3>
+        <button class="modal-close" type="button" onclick="closeModal('productModal')">&times;</button>
+      </div>
+      <form id="productForm" onsubmit="saveProductForm(event)">
+        <input type="hidden" id="prodId" />
+
+        <div class="form-group">
+          <label for="prodName">Nombre del producto *</label>
+          <input type="text" id="prodName" placeholder="Ej. Carne gruesa" required />
+        </div>
+
+        <div class="dual-inputs" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="prodCategory">Categoría</label>
+            <input type="text" id="prodCategory" list="categorySuggestions" placeholder="Ej. Carnes" required />
+            <datalist id="categorySuggestions">
+              <option value="Carnes"></option>
+              <option value="Panadería"></option>
+              <option value="Lácteos"></option>
+              <option value="Congelados"></option>
+              <option value="Verduras"></option>
+              <option value="Abarrotes"></option>
+              <option value="Bebidas"></option>
+              <option value="Empaques"></option>
+              <option value="Insumos"></option>
+            </datalist>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="prodCost">Costo por unidad completa ($)</label>
+            <input type="number" id="prodCost" step="0.01" min="0" placeholder="Ej. 1200.00" oninput="updateCostPreview()" required />
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-title">Presentación: Producto Completo y Abierto</div>
+          <div class="form-group">
+            <label for="prodCompleteUnit">Unidad completa</label>
+            <input type="text" id="prodCompleteUnit" list="completeUnitList" value="Caja" placeholder="Caja, Paquete, Bolsa, Bidón..." oninput="updateCostPreview()" required />
+            <datalist id="completeUnitList">
+              <option value="Caja"></option>
+              <option value="Paquete"></option>
+              <option value="Bolsa"></option>
+              <option value="Bidón"></option>
+              <option value="Costal"></option>
+              <option value="Pieza"></option>
+              <option value="Kg"></option>
+              <option value="Litro"></option>
+            </datalist>
+          </div>
+
+          <label class="switch-row">
+            <span>Contar también producto abierto / suelto</span>
+            <input type="checkbox" id="prodHasOpen" checked onchange="toggleOpenFields()" />
+          </label>
+
+          <div id="openFieldsWrap">
+            <div class="dual-inputs">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="prodOpenUnit">Unidad abierta</label>
+                <input type="text" id="prodOpenUnit" list="openUnitList" value="piezas" placeholder="piezas, kg, g, L..." oninput="updateCostPreview()" />
+                <datalist id="openUnitList">
+                  <option value="piezas"></option>
+                  <option value="bolsas"></option>
+                  <option value="rebanadas"></option>
+                  <option value="kg"></option>
+                  <option value="g"></option>
+                  <option value="L"></option>
+                  <option value="ml"></option>
+                </datalist>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="prodEquiv" id="equivLabel">Piezas por Caja</label>
+                <input type="number" id="prodEquiv" step="0.01" min="0.01" value="40" oninput="updateCostPreview()" />
+              </div>
+            </div>
+            <div class="calc-preview" id="costPreviewBox">Costo por unidad abierta: $0.00</div>
+          </div>
+        </div>
+
+        <div class="sub-section" id="initialQtySection">
+          <div class="sub-section-title">Inventario Inicial (Opcional)</div>
+          <div class="dual-inputs" id="initModalGrid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="prodIniComp" id="lblModalIniComp">Caja completa (cantidad)</label>
+              <input type="number" id="prodIniComp" step="0.01" min="0" value="0" />
+            </div>
+            <div class="form-group" id="wrapModalIniAb" style="margin-bottom:0;">
+              <label for="prodIniAb" id="lblModalIniAb">Caja abierta (piezas)</label>
+              <input type="number" id="prodIniAb" step="0.01" min="0" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar Producto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Add Entry -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="entryModalTitle">Sumar Entrada / Compra</h3>
+        <button class="modal-close" type="button" onclick="closeModal('entryModal')">&times;</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);" id="entryModalSub">Esta cantidad se sumará a las entradas acumuladas del mes.</p>
+      <form onsubmit="submitQuickEntry(event)">
+        <input type="hidden" id="entryProdId" />
+        <div class="dual-inputs" id="entryInputsGrid" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="entryAddComp" id="lblEntryComp">Caja completa (+)</label>
+            <input type="number" id="entryAddComp" step="0.01" min="0" value="0" />
+          </div>
+          <div class="form-group" id="wrapEntryAb" style="margin-bottom:0;">
+            <label for="entryAddAb" id="lblEntryAb">Caja abierta (+ piezas)</label>
+            <input type="number" id="entryAddAb" step="0.01" min="0" value="0" />
+          </div>
+        </div>
+        <button class="btn btn-excel" type="submit">+ Sumar a Entradas del Mes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   STATE & STORAGE — INVENTARIOS HAMBURGUESAS TANCÍTARO
+   ========================================================= */
+const STORAGE_KEY = 'tancitaro_inventario_pwa_v1';
+const OFFICIAL_LOGO = './logo.png';
+
+function getCurrentMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function defaultSamples() {
+  return [
+    {
+      id: uid(), name: 'Carne gruesa', category: 'Carnes',
+      completeUnit: 'Caja', hasOpen: true, openUnit: 'piezas', equiv: 40, cost: 1200,
+      iniComp: 3, iniAb: 15, entComp: 5, entAb: 0, finComp: 2, finAb: 30
+    },
+    {
+      id: uid(), name: 'Pan de hamburguesa', category: 'Panadería',
+      completeUnit: 'Paquete', hasOpen: true, openUnit: 'piezas', equiv: 12, cost: 96,
+      iniComp: 10, iniAb: 4, entComp: 25, entAb: 0, finComp: 8, finAb: 6
+    },
+    {
+      id: uid(), name: 'Queso amarillo', category: 'Lácteos',
+      completeUnit: 'Caja', hasOpen: true, openUnit: 'rebanadas', equiv: 160, cost: 480,
+      iniComp: 2, iniAb: 40, entComp: 4, entAb: 0, finComp: 1, finAb: 90
+    },
+    {
+      id: uid(), name: 'Papas a la francesa', category: 'Congelados',
+      completeUnit: 'Caja', hasOpen: true, openUnit: 'bolsas', equiv: 6, cost: 540,
+      iniComp: 4, iniAb: 2, entComp: 8, entAb: 0, finComp: 3, finAb: 1
+    },
+    {
+      id: uid(), name: 'Tocino ahumado', category: 'Carnes',
+      completeUnit: 'Paquete', hasOpen: true, openUnit: 'kg', equiv: 2, cost: 340,
+      iniComp: 3, iniAb: 0.5, entComp: 4, entAb: 0, finComp: 2, finAb: 0.8
+    },
+    {
+      id: uid(), name: 'Aceite vegetal', category: 'Abarrotes',
+      completeUnit: 'Bidón', hasOpen: true, openUnit: 'L', equiv: 20, cost: 680,
+      iniComp: 2, iniAb: 8, entComp: 3, entAb: 0, finComp: 1, finAb: 12
+    }
+  ];
+}
+
+function uid() {
+  return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+let state = {
+  month: getCurrentMonth(),
+  branch: '',
+  customLogo: '',
+  products: []
+};
+
+let activeCategory = 'Todas';
+let chartMode = 'final';
+let deferredInstallPrompt = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.month = parsed.month || getCurrentMonth();
+      state.branch = parsed.branch || '';
+      state.customLogo = parsed.customLogo || '';
+      state.products = Array.isArray(parsed.products) ? parsed.products.map(normalizeProduct) : [];
+    } else {
+      state.products = defaultSamples();
+      saveState();
+    }
+  } catch (e) {
+    state.products = defaultSamples();
+  }
+}
+
+function normalizeProduct(p) {
+  const equiv = Math.max(0.0001, Number(p.equiv) || 1);
+  const hasOpen = p.hasOpen !== undefined ? Boolean(p.hasOpen) : equiv > 1;
+  return {
+    id: p.id || uid(),
+    name: String(p.name || 'Producto').trim(),
+    category: String(p.category || 'General').trim(),
+    completeUnit: String(p.completeUnit || 'Unidad').trim(),
+    hasOpen: hasOpen,
+    openUnit: String(p.openUnit || 'piezas').trim(),
+    equiv: hasOpen ? equiv : 1,
+    cost: Math.max(0, Number(p.cost) || 0),
+    iniComp: Math.max(0, Number(p.iniComp) || 0),
+    iniAb: hasOpen ? Math.max(0, Number(p.iniAb) || 0) : 0,
+    entComp: Math.max(0, Number(p.entComp) || 0),
+    entAb: hasOpen ? Math.max(0, Number(p.entAb) || 0) : 0,
+    finComp: Math.max(0, Number(p.finComp) || 0),
+    finAb: hasOpen ? Math.max(0, Number(p.finAb) || 0) : 0
+  };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('Aviso: espacio de almacenamiento lleno.');
+  }
+}
+
+/* =========================================================
+   CALCULATIONS
+   ========================================================= */
+function calcProduct(p) {
+  const eq = p.hasOpen && p.equiv > 0 ? p.equiv : 1;
+  const openCost = p.cost / eq;
+
+  const iniOpenTotal = p.iniComp * eq + (p.hasOpen ? p.iniAb : 0);
+  const entOpenTotal = p.entComp * eq + (p.hasOpen ? p.entAb : 0);
+  const finOpenTotal = p.finComp * eq + (p.hasOpen ? p.finAb : 0);
+  const usedOpenTotal = iniOpenTotal + entOpenTotal - finOpenTotal;
+
+  const iniEquiv = iniOpenTotal / eq;
+  const entEquiv = entOpenTotal / eq;
+  const finEquiv = finOpenTotal / eq;
+  const usedEquiv = usedOpenTotal / eq;
+
+  const iniCost = iniEquiv * p.cost;
+  const entCost = entEquiv * p.cost;
+  const finCost = finEquiv * p.cost;
+  const usedCost = usedEquiv * p.cost;
+
+  return {
+    eq, openCost,
+    iniOpenTotal, entOpenTotal, finOpenTotal, usedOpenTotal,
+    iniEquiv, entEquiv, finEquiv, usedEquiv,
+    iniCost, entCost, finCost, usedCost,
+    isNegativeUsed: usedOpenTotal < -0.0001
+  };
+}
+
+function formatMoney(n) {
+  const val = Number(n) || 0;
+  return '$' + val.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtNum(n) {
+  const r = Math.round((Number(n) || 0) * 100) / 100;
+  return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function pluralUnit(unit, count) {
+  const abs = Math.abs(count);
+  if (abs === 1) return unit;
+  const lower = unit.toLowerCase();
+  if (lower.endsWith('s') || lower === 'kg' || lower === 'g' || lower === 'l' || lower === 'ml' || lower === 'pz') return unit;
+  if (lower.endsWith('n')) return unit.slice(0, -1) + (unit.endsWith('ón') ? 'ones' : 'nes');
+  return unit + 's';
+}
+
+function formatQtyBreakdown(totalOpenUnits, p) {
+  const sign = totalOpenUnits < -0.0001 ? '-' : '';
+  const absVal = Math.abs(totalOpenUnits);
+  if (!p.hasOpen || p.equiv <= 1) {
+    return `${sign}${fmtNum(absVal)} ${pluralUnit(p.completeUnit, absVal)}`;
+  }
+  const comp = Math.floor((absVal + 1e-9) / p.equiv);
+  const rem = Math.round((absVal - comp * p.equiv) * 100) / 100;
+  const parts = [];
+  if (comp > 0 || rem === 0) parts.push(`${comp} ${pluralUnit(p.completeUnit, comp)}`);
+  if (rem > 0) parts.push(`${fmtNum(rem)} ${p.openUnit}`);
+  return sign + parts.join(' + ');
+}
+
+function getTotals() {
+  return state.products.reduce((acc, p) => {
+    const c = calcProduct(p);
+    acc.iniCost += c.iniCost;
+    acc.entCost += c.entCost;
+    acc.finCost += c.finCost;
+    acc.usedCost += c.usedCost;
+    return acc;
+  }, { iniCost: 0, entCost: 0, finCost: 0, usedCost: 0 });
+}
+
+/* =========================================================
+   UI RENDERING
+   ========================================================= */
+function applyBranding() {
+  const logoSrc = state.customLogo || OFFICIAL_LOGO;
+  document.getElementById('headerLogo').src = logoSrc;
+  document.getElementById('settingsLogoPreview').src = logoSrc;
+  const label = state.branch ? `${state.month} · ${state.branch}` : state.month;
+  document.getElementById('headerPeriodText').textContent = label;
+  document.getElementById('reportPeriodLabel').textContent = label;
+  document.getElementById('cfgMonth').value = state.month;
+  document.getElementById('cfgBranch').value = state.branch;
+}
+
+function renderAll() {
+  applyBranding();
+  renderKPIs();
+  renderCategoryChips();
+  renderInventory();
+  if (document.getElementById('tab-reporte').classList.contains('active')) {
+    renderReport();
+  }
+}
+
+function renderKPIs() {
+  const t = getTotals();
+  document.getElementById('kpiFinalCost').textContent = formatMoney(t.finCost);
+  document.getElementById('kpiUsedCost').textContent = formatMoney(t.usedCost);
+  document.getElementById('kpiProdCount').textContent = `${state.products.length} producto${state.products.length === 1 ? '' : 's'}`;
+}
+
+function renderCategoryChips() {
+  const cats = ['Todas', ...Array.from(new Set(state.products.map(p => p.category))).sort((a,b) => a.localeCompare(b, 'es'))];
+  if (!cats.includes(activeCategory)) activeCategory = 'Todas';
+  const wrap = document.getElementById('categoryChips');
+  wrap.innerHTML = cats.map(c =>
+    `<button type="button" class="chip ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${escapeAttr(c)}')">${escapeHtml(c)}</button>`
+  ).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  renderCategoryChips();
+  renderInventory();
+}
+
+function renderInventory() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const list = state.products.filter(p => {
+    const matchCat = activeCategory === 'Todas' || p.category === activeCategory;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const container = document.getElementById('inventoryList');
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h4>No hay productos para mostrar</h4>
+        <p style="margin:0;">Toca el botón rojo <strong>+</strong> para agregar un producto o importa tu catálogo desde <strong>Gestión</strong>.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(p => {
+    const c = calcProduct(p);
+    const compLbl = `${p.completeUnit} completa`;
+    const openLbl = `${p.completeUnit} abierta (${p.openUnit})`;
+    const subInfo = p.hasOpen
+      ? `1 ${p.completeUnit} = ${fmtNum(p.equiv)} ${p.openUnit} · ${formatMoney(p.cost)}/${p.completeUnit} (${formatMoney(c.openCost)}/${p.openUnit})`
+      : `${formatMoney(p.cost)} / ${p.completeUnit}`;
+
+    const usedBreakdown = formatQtyBreakdown(c.usedOpenTotal, p);
+
+    return `
+      <article class="product-card" data-id="${p.id}">
+        <div class="card-top">
+          <div class="card-title-wrap">
+            <h3 class="card-name">${escapeHtml(p.name)}</h3>
+            <div class="card-meta">
+              <span class="cat-badge">${escapeHtml(p.category)}</span>
+              <span>${escapeHtml(subInfo)}</span>
+            </div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" type="button" title="Editar" onclick="openProductModal('${p.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button class="icon-btn danger" type="button" title="Eliminar" onclick="deleteProduct('${p.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventario Inicial -->
+        <div class="inv-block">
+          <div class="inv-block-head">
+            <span class="inv-block-title">1. Inventario Inicial</span>
+          </div>
+          <div class="dual-inputs ${p.hasOpen ? '' : 'single'}">
+            <div class="field-mini">
+              <label>${escapeHtml(compLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.iniComp}" onchange="updateQty('${p.id}','iniComp',this.value)" />
+            </div>
+            ${p.hasOpen ? `
+            <div class="field-mini">
+              <label>${escapeHtml(openLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.iniAb}" onchange="updateQty('${p.id}','iniAb',this.value)" />
+            </div>` : ''}
+          </div>
+        </div>
+
+        <!-- Entradas -->
+        <div class="inv-block entradas">
+          <div class="inv-block-head">
+            <span class="inv-block-title">2. Entradas del Mes</span>
+            <button class="btn-sum-entry" type="button" onclick="openEntryModal('${p.id}')">+ Sumar entrada</button>
+          </div>
+          <div class="dual-inputs ${p.hasOpen ? '' : 'single'}">
+            <div class="field-mini">
+              <label>${escapeHtml(compLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.entComp}" onchange="updateQty('${p.id}','entComp',this.value)" />
+            </div>
+            ${p.hasOpen ? `
+            <div class="field-mini">
+              <label>${escapeHtml(openLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.entAb}" onchange="updateQty('${p.id}','entAb',this.value)" />
+            </div>` : ''}
+          </div>
+        </div>
+
+        <!-- Inventario Final -->
+        <div class="inv-block final">
+          <div class="inv-block-head">
+            <span class="inv-block-title">3. Inventario Final</span>
+          </div>
+          <div class="dual-inputs ${p.hasOpen ? '' : 'single'}">
+            <div class="field-mini">
+              <label>${escapeHtml(compLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.finComp}" onchange="updateQty('${p.id}','finComp',this.value)" />
+            </div>
+            ${p.hasOpen ? `
+            <div class="field-mini">
+              <label>${escapeHtml(openLbl)}</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" value="${p.finAb}" onchange="updateQty('${p.id}','finAb',this.value)" />
+            </div>` : ''}
+          </div>
+        </div>
+
+        <!-- Footer calculations -->
+        <div class="card-footer">
+          <div class="stat-pill ${c.isNegativeUsed ? 'warn' : 'used'}">
+            <span>Utilizado en el mes</span>
+            <strong>${escapeHtml(usedBreakdown)} (${formatMoney(c.usedCost)})</strong>
+          </div>
+          <div class="stat-pill cost">
+            <span>Costo Inv. Final</span>
+            <strong>${formatMoney(c.finCost)}</strong>
+          </div>
+          ${c.isNegativeUsed ? `<div class="warn-note">Revisa tus cantidades: el Inventario Final supera a Inicial + Entradas.</div>` : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function updateQty(id, field, rawValue) {
+  const prod = state.products.find(p => p.id === id);
+  if (!prod) return;
+  const val = Math.max(0, parseFloat(rawValue) || 0);
+  prod[field] = val;
+  saveState();
+  renderKPIs();
+  // Update card footer cleanly by re-rendering card summary or list
+  renderInventory();
+}
+
+/* =========================================================
+   REPORT TAB & CANVAS CHART (100% OFFLINE)
+   ========================================================= */
+function setChartMode(mode) {
+  chartMode = mode;
+  document.getElementById('chartBtnFinal').classList.toggle('active', mode === 'final');
+  document.getElementById('chartBtnUsed').classList.toggle('active', mode === 'used');
+  drawCategoryChart();
+}
+
+function renderReport() {
+  const t = getTotals();
+  document.getElementById('repFinalCost').textContent = formatMoney(t.finCost);
+  document.getElementById('repUsedCost').textContent = formatMoney(t.usedCost);
+  document.getElementById('repInitCost').textContent = formatMoney(t.iniCost);
+  document.getElementById('repEntCost').textContent = formatMoney(t.entCost);
+
+  drawCategoryChart();
+
+  const items = state.products.map(p => ({ p, c: calcProduct(p) }))
+    .sort((a, b) => b.c.usedCost - a.c.usedCost);
+
+  document.getElementById('usedItemsCount').textContent = `${items.length} artículo${items.length === 1 ? '' : 's'}`;
+  const listEl = document.getElementById('usedItemsList');
+
+  if (!items.length) {
+    listEl.innerHTML = `<p style="color:var(--muted);text-align:center;margin:12px 0;">Sin productos registrados.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(({ p, c }) => `
+    <div class="used-row">
+      <div class="used-left">
+        <strong>${escapeHtml(p.name)}</strong>
+        <small>${escapeHtml(p.category)} · Final: ${escapeHtml(formatQtyBreakdown(c.finOpenTotal, p))}</small>
+      </div>
+      <div class="used-right">
+        <strong style="${c.isNegativeUsed ? 'color:#DC2626;' : ''}">${formatMoney(c.usedCost)}</strong>
+        <small>${escapeHtml(formatQtyBreakdown(c.usedOpenTotal, p))}</small>
+      </div>
+    </div>
+  `).join('');
+}
+
+function drawCategoryChart() {
+  const canvas = document.getElementById('categoryChart');
+  const map = {};
+  state.products.forEach(p => {
+    const c = calcProduct(p);
+    const val = chartMode === 'final' ? c.finCost : Math.max(0, c.usedCost);
+    map[p.category] = (map[p.category] || 0) + val;
+  });
+
+  const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = Math.max(260, canvas.parentElement.clientWidth - 30);
+  const rowH = 44;
+  const cssH = Math.max(120, entries.length * rowH + 20);
+
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  if (!entries.length) {
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '14px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Agrega productos para ver la gráfica', cssW / 2, cssH / 2);
+    return;
+  }
+
+  const maxVal = Math.max(1, ...entries.map(e => e[1]));
+  const palette = ['#D91E18', '#F59E0B', '#059669', '#2563EB', '#7C3AED', '#DB2777', '#0891B2', '#4B5563'];
+
+  entries.forEach(([cat, val], idx) => {
+    const y = 10 + idx * rowH;
+    const color = palette[idx % palette.length];
+    const barW = Math.max(6, ((cssW - 4) * val) / maxVal);
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 13px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(cat, 2, y + 13);
+
+    ctx.fillStyle = '#374151';
+    ctx.font = 'bold 13px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(formatMoney(val), cssW - 2, y + 13);
+
+    // Track
+    ctx.fillStyle = '#F3F4F6';
+    roundRect(ctx, 2, y + 20, cssW - 4, 14, 7);
+    ctx.fill();
+
+    // Bar
+    ctx.fillStyle = color;
+    roundRect(ctx, 2, y + 20, barW, 14, 7);
+    ctx.fill();
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* =========================================================
+   MODALS: ADD/EDIT PRODUCT & QUICK ENTRY
+   ========================================================= */
+function openProductModal(id = null) {
+  const form = document.getElementById('productForm');
+  form.reset();
+  document.getElementById('prodId').value = id || '';
+
+  if (id) {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('modalTitle').textContent = 'Editar Producto';
+    document.getElementById('prodName').value = p.name;
+    document.getElementById('prodCategory').value = p.category;
+    document.getElementById('prodCost').value = p.cost;
+    document.getElementById('prodCompleteUnit').value = p.completeUnit;
+    document.getElementById('prodHasOpen').checked = p.hasOpen;
+    document.getElementById('prodOpenUnit').value = p.openUnit;
+    document.getElementById('prodEquiv').value = p.equiv;
+    document.getElementById('initialQtySection').classList.add('hidden');
+  } else {
+    document.getElementById('modalTitle').textContent = 'Agregar Producto';
+    document.getElementById('prodCategory').value = activeCategory !== 'Todas' ? activeCategory : 'Carnes';
+    document.getElementById('prodCompleteUnit').value = 'Caja';
+    document.getElementById('prodHasOpen').checked = true;
+    document.getElementById('prodOpenUnit').value = 'piezas';
+    document.getElementById('prodEquiv').value = '40';
+    document.getElementById('prodIniComp').value = '0';
+    document.getElementById('prodIniAb').value = '0';
+    document.getElementById('initialQtySection').classList.remove('hidden');
+  }
+
+  toggleOpenFields();
+  updateCostPreview();
+  document.getElementById('productModal').classList.add('open');
+}
+
+function toggleOpenFields() {
+  const checked = document.getElementById('prodHasOpen').checked;
+  document.getElementById('openFieldsWrap').classList.toggle('hidden', !checked);
+  document.getElementById('wrapModalIniAb').classList.toggle('hidden', !checked);
+  document.getElementById('initModalGrid').classList.toggle('single', !checked);
+  updateCostPreview();
+}
+
+function updateCostPreview() {
+  const compUnit = document.getElementById('prodCompleteUnit').value.trim() || 'Caja';
+  const openUnit = document.getElementById('prodOpenUnit').value.trim() || 'piezas';
+  const equiv = Math.max(0.0001, parseFloat(document.getElementById('prodEquiv').value) || 1);
+  const cost = Math.max(0, parseFloat(document.getElementById('prodCost').value) || 0);
+
+  document.getElementById('equivLabel').textContent = `${openUnit} por ${compUnit}`;
+  document.getElementById('lblModalIniComp').textContent = `${compUnit} completa (cantidad)`;
+  document.getElementById('lblModalIniAb').textContent = `${compUnit} abierta (${openUnit})`;
+  document.getElementById('costPreviewBox').textContent =
+    `1 ${compUnit} = ${fmtNum(equiv)} ${openUnit}  ·  Costo por ${openUnit}: ${formatMoney(cost / equiv)}`;
+}
+
+function saveProductForm(e) {
+  e.preventDefault();
+  const id = document.getElementById('prodId').value;
+  const hasOpen = document.getElementById('prodHasOpen').checked;
+  const data = {
+    name: document.getElementById('prodName').value.trim(),
+    category: document.getElementById('prodCategory').value.trim() || 'General',
+    cost: Math.max(0, parseFloat(document.getElementById('prodCost').value) || 0),
+    completeUnit: document.getElementById('prodCompleteUnit').value.trim() || 'Caja',
+    hasOpen,
+    openUnit: hasOpen ? (document.getElementById('prodOpenUnit').value.trim() || 'piezas') : '',
+    equiv: hasOpen ? Math.max(0.01, parseFloat(document.getElementById('prodEquiv').value) || 1) : 1
+  };
+
+  if (id) {
+    const idx = state.products.findIndex(p => p.id === id);
+    if (idx !== -1) {
+      state.products[idx] = normalizeProduct({ ...state.products[idx], ...data });
+    }
+    showToast('Producto actualizado');
+  } else {
+    const iniComp = Math.max(0, parseFloat(document.getElementById('prodIniComp').value) || 0);
+    const iniAb = hasOpen ? Math.max(0, parseFloat(document.getElementById('prodIniAb').value) || 0) : 0;
+    state.products.unshift(normalizeProduct({
+      id: uid(), ...data, iniComp, iniAb, entComp: 0, entAb: 0, finComp: 0, finAb: 0
+    }));
+    showToast('Producto agregado');
+  }
+
+  saveState();
+  closeModal('productModal');
+  renderAll();
+}
+
+function deleteProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`¿Eliminar "${p.name}" del inventario?`)) return;
+  state.products = state.products.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('Producto eliminado');
+}
+
+function openEntryModal(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('entryProdId').value = p.id;
+  document.getElementById('entryModalTitle').textContent = `Sumar Entrada: ${p.name}`;
+  document.getElementById('entryModalSub').textContent =
+    `Actual acumulado: ${p.entComp} ${pluralUnit(p.completeUnit, p.entComp)}${p.hasOpen ? ` + ${fmtNum(p.entAb)} ${p.openUnit}` : ''}.`;
+  document.getElementById('lblEntryComp').textContent = `${p.completeUnit} completa (+)`;
+  document.getElementById('lblEntryAb').textContent = `${p.completeUnit} abierta (+ ${p.openUnit})`;
+  document.getElementById('wrapEntryAb').classList.toggle('hidden', !p.hasOpen);
+  document.getElementById('entryInputsGrid').classList.toggle('single', !p.hasOpen);
+  document.getElementById('entryAddComp').value = '0';
+  document.getElementById('entryAddAb').value = '0';
+  document.getElementById('entryModal').classList.add('open');
+}
+
+function submitQuickEntry(e) {
+  e.preventDefault();
+  const id = document.getElementById('entryProdId').value;
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  const addC = Math.max(0, parseFloat(document.getElementById('entryAddComp').value) || 0);
+  const addA = p.hasOpen ? Math.max(0, parseFloat(document.getElementById('entryAddAb').value) || 0) : 0;
+  p.entComp = Math.round((p.entComp + addC) * 100) / 100;
+  p.entAb = Math.round((p.entAb + addA) * 100) / 100;
+  saveState();
+  closeModal('entryModal');
+  renderAll();
+  showToast('Entrada sumada correctamente');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+/* =========================================================
+   EXCEL (.XLSX) ENGINE — WORKS 100% OFFLINE + SHEETJS
+   ========================================================= */
+function xmlEsc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+function colLetter(idx) {
+  let s = '';
+  let n = idx + 1;
+  while (n > 0) {
+    const m = (n - 1) % 26;
+    s = String.fromCharCode(65 + m) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipStore(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  entries.forEach(({ name, content }) => {
+    const nameBytes = encoder.encode(name);
+    const dataBytes = typeof content === 'string' ? encoder.encode(content) : content;
+    const crc = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true); // store
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+
+    localParts.push(lh, dataBytes);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+
+    offset += lh.length + dataBytes.length;
+  });
+
+  const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+}
+
+function buildWorksheetXml(rows, colWidths, currencyCols = [], isTotalLastRow = false) {
+  let colsXml = '';
+  if (colWidths && colWidths.length) {
+    colsXml = '<cols>' + colWidths.map((w, i) =>
+      `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`
+    ).join('') + '</cols>';
+  }
+
+  let rowsXml = '';
+  rows.forEach((row, rIdx) => {
+    const rNum = rIdx + 1;
+    const isHeader = rIdx === 0;
+    const isTotal = isTotalLastRow && rIdx === rows.length - 1;
+    let cells = '';
+    row.forEach((val, cIdx) => {
+      const ref = `${colLetter(cIdx)}${rNum}`;
+      const isCur = currencyCols.includes(cIdx);
+      let style = 0;
+      if (isHeader) style = 1;
+      else if (isTotal) style = isCur ? 4 : 3;
+      else if (isCur) style = 2;
+
+      if (typeof val === 'number' && !Number.isNaN(val)) {
+        cells += `<c r="${ref}" s="${style}"><v>${val}</v></c>`;
+      } else {
+        cells += `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${xmlEsc(val)}</t></is></c>`;
+      }
+    });
+    rowsXml += `<row r="${rNum}"${isHeader ? ' ht="24" customHeight="1"' : ''}>${cells}</row>`;
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${colsXml}
+  <sheetData>${rowsXml}</sheetData>
+</worksheet>`;
+}
+
+function buildNativeXlsx(sheets) {
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="1">
+    <numFmt numFmtId="164" formatCode="$#,##0.00"/>
+  </numFmts>
+  <fonts count="3">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF111827"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFD91E18"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFE5E7EB"/></left>
+      <right style="thin"><color rgb="FFE5E7EB"/></right>
+      <top style="thin"><color rgb="FFE5E7EB"/></top>
+      <bottom style="thin"><color rgb="FFE5E7EB"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1"/>
+    <xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+  const sheetDefs = sheets.map((s, i) =>
+    `<sheet name="${xmlEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`
+  ).join('');
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>${sheetDefs}</sheets>
+</workbook>`;
+
+  const wbRels = sheets.map((s, i) =>
+    `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`
+  ).join('') + `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+
+  const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wbRels}</Relationships>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const overrides = sheets.map((s, i) =>
+    `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+  ).join('');
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${overrides}
+</Types>`;
+
+  const zipFiles = [
+    { name: '[Content_Types].xml', content: contentTypesXml },
+    { name: '_rels/.rels', content: rootRelsXml },
+    { name: 'xl/workbook.xml', content: workbookXml },
+    { name: 'xl/_rels/workbook.xml.rels', content: wbRelsXml },
+    { name: 'xl/styles.xml', content: stylesXml }
+  ];
+
+  sheets.forEach((s, i) => {
+    zipFiles.push({
+      name: `xl/worksheets/sheet${i+1}.xml`,
+      content: buildWorksheetXml(s.rows, s.widths, s.currencyCols, s.totalLastRow)
+    });
+  });
+
+  return buildZipStore(zipFiles);
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      resolve(res.includes(',') ? res.split(',')[1] : res);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function triggerDownload(blob, filename) {
+  const cap = window.Capacitor;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const plugins = cap && cap.Plugins ? cap.Plugins : {};
+
+  if (isNative && plugins.Filesystem) {
+    try {
+      const base64 = await blobToBase64(blob);
+      let savedInDocs = false;
+
+      // 1. Guardar copia permanente en Documentos/Inventarios_Tancitaro/
+      try {
+        await plugins.Filesystem.writeFile({
+          path: 'Inventarios_Tancitaro/' + filename,
+          data: base64,
+          directory: 'DOCUMENTS',
+          recursive: true
+        });
+        savedInDocs = true;
+      } catch (docErr) {
+        console.warn('No se pudo escribir en DOCUMENTS, usando CACHE:', docErr);
+      }
+
+      // 2. Guardar copia en CACHE para compartir o abrir directamente en Excel / WhatsApp
+      await plugins.Filesystem.writeFile({
+        path: filename,
+        data: base64,
+        directory: 'CACHE',
+        recursive: true
+      });
+
+      const uriRes = await plugins.Filesystem.getUri({
+        path: filename,
+        directory: 'CACHE'
+      });
+
+      if (savedInDocs) {
+        showToast('Guardado en Documentos/Inventarios_Tancitaro/' + filename);
+      } else {
+        showToast('Archivo listo: elige dónde guardarlo o compartirlo');
+      }
+
+      if (plugins.Share && uriRes && uriRes.uri) {
+        try {
+          await plugins.Share.share({
+            title: filename,
+            text: 'Archivo de Inventarios Hamburguesas Tancítaro',
+            files: [uriRes.uri],
+            dialogTitle: 'Guardar o compartir Excel'
+          });
+        } catch (shareFilesErr) {
+          try {
+            await plugins.Share.share({
+              title: filename,
+              text: 'Archivo de Inventarios Hamburguesas Tancítaro',
+              url: uriRes.uri,
+              dialogTitle: 'Guardar o compartir Excel'
+            });
+          } catch (e2) {
+            console.log('Compartir cancelado o no disponible:', e2);
+          }
+        }
+      }
+      return true;
+    } catch (nativeErr) {
+      console.error('Error guardando en Android:', nativeErr);
+      showToast('Error al guardar el archivo en el teléfono.');
+      return false;
+    }
+  }
+
+  // Fallback para navegador web
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 500);
+  return true;
+}
+
+function exportToExcel() {
+  if (!state.products.length) {
+    showToast('Agrega al menos un producto antes de exportar');
+    return;
+  }
+
+  const headers1 = [
+    'Producto', 'Categoría', 'Unidad Completa', 'Unidad Abierta', 'Equivalencia',
+    'Costo Unitario ($)', 'Inv. Inicial (Comp)', 'Inv. Inicial (Abierto)',
+    'Entradas (Comp)', 'Entradas (Abierto)', 'Inv. Final (Comp)', 'Inv. Final (Abierto)',
+    'Utilizado Mes (Desglose)', 'Utilizado (Unid. Completas)',
+    'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)'
+  ];
+
+  const rows1 = [headers1];
+  const catSummary = {};
+  let sumIni = 0, sumEnt = 0, sumFin = 0, sumUsed = 0;
+
+  state.products.forEach(p => {
+    const c = calcProduct(p);
+    sumIni += c.iniCost;
+    sumEnt += c.entCost;
+    sumFin += c.finCost;
+    sumUsed += c.usedCost;
+
+    rows1.push([
+      p.name, p.category, p.completeUnit, p.hasOpen ? p.openUnit : '-', p.hasOpen ? p.equiv : 1,
+      Number(p.cost.toFixed(2)), p.iniComp, p.hasOpen ? p.iniAb : 0,
+      p.entComp, p.hasOpen ? p.entAb : 0, p.finComp, p.hasOpen ? p.finAb : 0,
+      formatQtyBreakdown(c.usedOpenTotal, p), Number(c.usedEquiv.toFixed(3)),
+      Number(c.finCost.toFixed(2)), Number(c.usedCost.toFixed(2))
+    ]);
+
+    if (!catSummary[p.category]) {
+      catSummary[p.category] = { count: 0, ini: 0, ent: 0, fin: 0, used: 0 };
+    }
+    catSummary[p.category].count += 1;
+    catSummary[p.category].ini += c.iniCost;
+    catSummary[p.category].ent += c.entCost;
+    catSummary[p.category].fin += c.finCost;
+    catSummary[p.category].used += c.usedCost;
+  });
+
+  rows1.push([
+    'TOTALES', '', '', '', '', '', '', '', '', '', '', '', '', '',
+    Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2))
+  ]);
+
+  const rows2 = [[
+    'Categoría', 'Artículos', 'Costo Inv. Inicial ($)', 'Costo Entradas ($)',
+    'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)'
+  ]];
+
+  Object.entries(catSummary).sort((a,b) => b[1].fin - a[1].fin).forEach(([cat, d]) => {
+    rows2.push([
+      cat, d.count,
+      Number(d.ini.toFixed(2)), Number(d.ent.toFixed(2)),
+      Number(d.fin.toFixed(2)), Number(d.used.toFixed(2))
+    ]);
+  });
+
+  rows2.push([
+    'TOTAL GENERAL', state.products.length,
+    Number(sumIni.toFixed(2)), Number(sumEnt.toFixed(2)),
+    Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2))
+  ]);
+
+  const blob = buildNativeXlsx([
+    {
+      name: 'Inventario_Mensual',
+      rows: rows1,
+      widths: [24, 15, 16, 15, 13, 17, 17, 18, 15, 16, 16, 17, 24, 22, 18, 20],
+      currencyCols: [5, 14, 15],
+      totalLastRow: true
+    },
+    {
+      name: 'Resumen_Categorias',
+      rows: rows2,
+      widths: [20, 12, 22, 20, 20, 22],
+      currencyCols: [2, 3, 4, 5],
+      totalLastRow: true
+    }
+  ]);
+
+  const branchSlug = state.branch ? '_' + state.branch.replace(/[^a-zA-Z0-9]+/g, '_') : '';
+  const filename = `Inventario_Hamburguesas_Tancitaro${branchSlug}_${state.month}.xlsx`;
+  triggerDownload(blob, filename).then((ok) => {
+    if (ok && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+      showToast('Excel descargado: ' + filename);
+    }
+  });
+}
+
+function downloadTemplate() {
+  const rows = [
+    ['Producto', 'Categoría', 'Unidad Completa', 'Unidad Abierta', 'Equivalencia', 'Costo Unitario', 'Inicial Completo', 'Inicial Abierto', 'Entradas Completo', 'Entradas Abierto', 'Final Completo', 'Final Abierto'],
+    ['Carne gruesa', 'Carnes', 'Caja', 'piezas', 40, 1200, 3, 15, 5, 0, 2, 30],
+    ['Pan de hamburguesa', 'Panadería', 'Paquete', 'piezas', 12, 96, 10, 4, 20, 0, 8, 6],
+    ['Papas a la francesa', 'Congelados', 'Caja', 'bolsas', 6, 540, 4, 2, 6, 0, 3, 1]
+  ];
+
+  const blob = buildNativeXlsx([{
+    name: 'Catalogo_Plantilla',
+    rows,
+    widths: [24, 15, 17, 15, 14, 15, 16, 15, 17, 16, 15, 14],
+    currencyCols: [5],
+    totalLastRow: false
+  }]);
+
+  triggerDownload(blob, 'Plantilla_Catalogo_Hamburguesas_Tancitaro.xlsx').then((ok) => {
+    if (ok && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+      showToast('Plantilla Excel descargada');
+    }
+  });
+}
+
+/* =========================================================
+   IMPORT EXCEL / CSV
+   ========================================================= */
+async function handleImportFile(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  try {
+    let rows = [];
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (ext === 'csv') {
+      const text = await file.text();
+      rows = parseCsvToObjects(text);
+    } else if (window.XLSX) {
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data, { type: 'array' });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+    } else {
+      showToast('Para importar .xlsx sin internet, guarda tu archivo como .csv o conéctate una vez.');
+      return;
+    }
+
+    if (!rows.length) {
+      showToast('El archivo no contiene filas válidas.');
+      return;
+    }
+
+    const imported = [];
+    rows.forEach(r => {
+      const get = (...keys) => {
+        for (const k of keys) {
+          for (const rk of Object.keys(r)) {
+            if (rk.trim().toLowerCase() === k.toLowerCase()) return r[rk];
+          }
+        }
+        return '';
+      };
+
+      const name = String(get('Producto', 'Nombre', 'Articulo', 'Artículo', 'Insumo')).trim();
+      if (!name || name.toUpperCase() === 'TOTALES') return;
+
+      const category = String(get('Categoría', 'Categoria', 'Area', 'Área') || 'General').trim();
+      const completeUnit = String(get('Unidad Completa', 'Unidad', 'Presentación', 'Presentacion') || 'Caja').trim();
+      const openUnit = String(get('Unidad Abierta', 'Subunidad') || '').trim();
+      const equivVal = parseFloat(String(get('Equivalencia', 'Piezas por caja', 'Contenido') || '').replace(/[^0-9.\-]/g, '')) || 1;
+      const hasOpen = Boolean(openUnit && openUnit !== '-') || equivVal > 1;
+      const cost = parseFloat(String(get('Costo Unitario', 'Costo Unitario ($)', 'Costo', 'Precio') || '0').replace(/[^0-9.\-]/g, '')) || 0;
+
+      const num = (...keys) => Math.max(0, parseFloat(String(get(...keys) || '0').replace(/[^0-9.\-]/g, '')) || 0);
+
+      imported.push(normalizeProduct({
+        id: uid(),
+        name, category, completeUnit,
+        hasOpen,
+        openUnit: hasOpen ? (openUnit && openUnit !== '-' ? openUnit : 'piezas') : '',
+        equiv: hasOpen ? Math.max(0.01, equivVal) : 1,
+        cost,
+        iniComp: num('Inicial Completo', 'Inv. Inicial (Comp)', 'Inicial', 'Inventario Inicial'),
+        iniAb: num('Inicial Abierto', 'Inv. Inicial (Abierto)'),
+        entComp: num('Entradas Completo', 'Entradas (Comp)', 'Entradas'),
+        entAb: num('Entradas Abierto', 'Entradas (Abierto)'),
+        finComp: num('Final Completo', 'Inv. Final (Comp)', 'Final', 'Inventario Final'),
+        finAb: num('Final Abierto', 'Inv. Final (Abierto)')
+      }));
+    });
+
+    if (!imported.length) {
+      showToast('No se encontró la columna "Producto" en la fila 1.');
+      return;
+    }
+
+    const replace = confirm(
+      `Se leyeron ${imported.length} productos.\n\nPulsa ACEPTAR para REEMPLAZAR tu catálogo actual, o CANCELAR para AGREGARLOS a los que ya tienes.`
+    );
+    state.products = replace ? imported : [...imported, ...state.products];
+    saveState();
+    renderAll();
+    switchTab('inventario');
+    showToast(`${imported.length} productos importados con éxito`);
+  } catch (err) {
+    console.error(err);
+    showToast('Error al leer el archivo. Verifica el formato.');
+  }
+}
+
+function parseCsvToObjects(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const sep = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+  const parseLine = (line) => {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === sep && !inQ) {
+        out.push(cur.trim()); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseLine(lines[0]);
+  return lines.slice(1).map(l => {
+    const vals = parseLine(l);
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = vals[i] ?? '');
+    return obj;
+  });
+}
+
+/* =========================================================
+   WHATSAPP SUMMARY, MONTH CLOSE, BACKUP & LOGO
+   ========================================================= */
+function copyWhatsAppSummary() {
+  const t = getTotals();
+  const branchTxt = state.branch ? ` - ${state.branch}` : '';
+  const topUsed = state.products
+    .map(p => ({ p, c: calcProduct(p) }))
+    .filter(x => x.c.usedOpenTotal > 0)
+    .sort((a, b) => b.c.usedCost - a.c.usedCost)
+    .slice(0, 12);
+
+  let msg = `*INVENTARIOS HAMBURGUESAS TANCÍTARO${branchTxt}*\n`;
+  msg += `Periodo: ${state.month}\n`;
+  msg += `------------------------\n`;
+  msg += `*Costo Inv. Final:* ${formatMoney(t.finCost)}\n`;
+  msg += `*Utilizado en el mes:* ${formatMoney(t.usedCost)}\n`;
+  msg += `Inv. Inicial: ${formatMoney(t.iniCost)}\n`;
+  msg += `Entradas: ${formatMoney(t.entCost)}\n`;
+  if (topUsed.length) {
+    msg += `\n*Productos utilizados:*\n`;
+    topUsed.forEach(({ p, c }) => {
+      msg += `• ${p.name}: ${formatQtyBreakdown(c.usedOpenTotal, p)} (${formatMoney(c.usedCost)})\n`;
+    });
+  }
+
+  const cap = window.Capacitor;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const plugins = cap && cap.Plugins ? cap.Plugins : {};
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).catch(() => {});
+  }
+
+  if (isNative && plugins.Share) {
+    plugins.Share.share({
+      title: 'Resumen de Inventario - Hamburguesas Tancítaro',
+      text: msg,
+      dialogTitle: 'Enviar resumen por WhatsApp'
+    }).catch(() => showToast('Resumen copiado para WhatsApp'));
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => showToast('Resumen copiado para WhatsApp'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Resumen copiado para WhatsApp');
+  }
+}
+
+function closeMonthAndRollover() {
+  if (!state.products.length) {
+    showToast('No hay productos para cerrar el mes');
+    return;
+  }
+  const ok = confirm(
+    '¿Cerrar el mes actual?\n\n• Tu Inventario Final pasará a ser el Inventario Inicial del siguiente mes.\n• Entradas e Inventario Final se pondrán en 0.\n• Recomendación: descarga tu Excel antes de cerrar.'
+  );
+  if (!ok) return;
+
+  state.products.forEach(p => {
+    p.iniComp = p.finComp;
+    p.iniAb = p.hasOpen ? p.finAb : 0;
+    p.entComp = 0;
+    p.entAb = 0;
+    p.finComp = 0;
+    p.finAb = 0;
+  });
+
+  const [y, m] = state.month.split('-').map(Number);
+  const nextDate = new Date(y, m, 1); // m is 1-based, so Date(y, m, 1) is next month
+  state.month = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+  saveState();
+  renderAll();
+  switchTab('inventario');
+  showToast('Nuevo mes iniciado: ' + state.month);
+}
+
+function saveSettings() {
+  state.month = document.getElementById('cfgMonth').value || getCurrentMonth();
+  state.branch = document.getElementById('cfgBranch').value.trim();
+  saveState();
+  applyBranding();
+}
+
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.customLogo = reader.result;
+    saveState();
+    applyBranding();
+    showToast('Logo actualizado');
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetOfficialLogo() {
+  state.customLogo = '';
+  saveState();
+  applyBranding();
+  showToast('Logo oficial restaurado');
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  triggerDownload(blob, `Respaldo_Tancitaro_Inv_${state.month}.json`).then((ok) => {
+    if (ok && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+      showToast('Respaldo descargado');
+    }
+  });
+}
+
+async function importBackupJson(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed.products)) throw new Error('Formato inválido');
+    state.month = parsed.month || state.month;
+    state.branch = parsed.branch || '';
+    state.customLogo = parsed.customLogo || '';
+    state.products = parsed.products.map(normalizeProduct);
+    saveState();
+    renderAll();
+    showToast('Respaldo restaurado correctamente');
+  } catch (e) {
+    showToast('Archivo de respaldo no válido');
+  }
+}
+
+function loadSampleData() {
+  if (!confirm('¿Cargar los 6 productos de ejemplo de hamburguesería? (Se reemplazarán los datos actuales)')) return;
+  state.products = defaultSamples();
+  saveState();
+  renderAll();
+  switchTab('inventario');
+  showToast('Productos de ejemplo cargados');
+}
+
+function clearAllProducts() {
+  if (!confirm('¿Borrar todos los productos del catálogo? Esta acción no se puede deshacer.')) return;
+  state.products = [];
+  saveState();
+  renderAll();
+  showToast('Catálogo vaciado');
+}
+
+/* =========================================================
+   NAVIGATION, UTILS & PWA REGISTRATION
+   ========================================================= */
+function switchTab(tab) {
+  ['inventario', 'reporte', 'gestion'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  document.getElementById('fabAdd').classList.toggle('hidden', tab !== 'inventario');
+  if (tab === 'reporte') renderReport();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+  return String(str == null ? '' : str).replace(/'/g, "\\'");
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// Close modals when tapping backdrop
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// PWA Install Prompt
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installPanel').classList.remove('hidden');
+});
+
+document.getElementById('installPwaBtn').addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('installPanel').classList.add('hidden');
+});
+
+// Modo nativo Android APK (archivos 100% locales sin Service Worker)
+
+// Init App
+loadState();
+renderAll();
+</script>
+</body>
+</html>

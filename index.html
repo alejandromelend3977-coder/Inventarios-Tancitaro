@@ -1518,12 +1518,12 @@ const firebaseConfig = {
    SI QUIERES QUE TODOS LOS APKs YA VENGAN CONECTADOS)
    ========================================================= */
 const EMBEDDED_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyC5fZrYZdWDTOeUkNO2-tLDUNCt6WnTa_8",
+  authDomain: "inventarios-tancitaro.firebaseapp.com",
+  projectId: "inventarios-tancitaro",
+  storageBucket: "inventarios-tancitaro.firebasestorage.app",
+  messagingSenderId: "87630519699",
+  appId: "1:87630519699:web:db25c171305ba18f47dc66"
 };
 
 /* =========================================================
@@ -1921,6 +1921,27 @@ function attachBranchListener() {
     });
     list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
+    const fromCache = Boolean(snapshot.metadata && snapshot.metadata.fromCache);
+    // Si estamos sin señal y la caché de Firestore está vacía, no borrar datos locales previos
+    if (list.length === 0 && fromCache && !navigator.onLine && state.products.length > 0) {
+      setSyncStatus('offline', 'Sin señal');
+      return;
+    }
+
+    // Respaldar productos locales antes de vaciar por una sucursal nueva en la nube
+    if (list.length === 0) {
+      const prevLocal = loadBranchLocal(targetBranch, targetMonth);
+      if (prevLocal && prevLocal.length > 0) {
+        try {
+          localStorage.setItem('tancitaro_pre_cloud_backup', JSON.stringify({
+            branch: targetBranch,
+            month: targetMonth,
+            products: prevLocal
+          }));
+        } catch (e) {}
+      }
+    }
+
     state.products = list;
     saveBranchLocal(targetBranch, targetMonth, list);
     renderAll();
@@ -2005,8 +2026,16 @@ async function uploadLocalCatalogToCloud() {
     openFirebaseModal();
     return;
   }
-  // Check both current branch local cache and legacy v1 storage
+  // Revisar caché local actual, respaldo pre-nube y almacenamiento versión anterior (v1)
   let localList = loadBranchLocal(state.branch, state.month) || [];
+  if (!localList.length) {
+    try {
+      const pre = JSON.parse(localStorage.getItem('tancitaro_pre_cloud_backup') || '{}');
+      if (Array.isArray(pre.products) && pre.products.length) {
+        localList = pre.products.map(normalizeProduct);
+      }
+    } catch (e) {}
+  }
   if (!localList.length) {
     try {
       const leg = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
@@ -3877,11 +3906,28 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
 });
 
 window.addEventListener('online', () => {
-  if (fbConnected) setSyncStatus('online', 'En línea');
+  if (fbConnected) {
+    setSyncStatus('online', 'En línea');
+  } else if (getActiveFirebaseConfig()) {
+    initFirebaseIfConfigured();
+  }
 });
 window.addEventListener('offline', () => {
   if (fbConnected) setSyncStatus('offline', 'Sin señal');
 });
+
+function bootFirebaseWithRetry(attempt = 0) {
+  if (fbConnected || !getActiveFirebaseConfig()) return;
+  if (window.firebase && window.firebase.firestore) {
+    initFirebaseIfConfigured();
+    return;
+  }
+  if (attempt < 12) {
+    setTimeout(() => bootFirebaseWithRetry(attempt + 1), 400);
+  } else {
+    setSyncStatus('offline', 'Sin señal');
+  }
+}
 
 // Boot application after deferred scripts (Firebase / XLSX) load
 window.addEventListener('DOMContentLoaded', () => {
@@ -3889,16 +3935,14 @@ window.addEventListener('DOMContentLoaded', () => {
   renderLoginUsers();
   applyBranding();
 
-  // Wait briefly if Firebase deferred scripts are still finishing
-  setTimeout(() => {
-    initFirebaseIfConfigured();
-    if (currentUser) {
-      document.getElementById('loginScreen').classList.add('hidden');
-      renderAll();
-    } else {
-      showLoginScreen();
-    }
-  }, 120);
+  if (currentUser) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    renderAll();
+  } else {
+    showLoginScreen();
+  }
+
+  bootFirebaseWithRetry(0);
 });
 </script>
 </body>

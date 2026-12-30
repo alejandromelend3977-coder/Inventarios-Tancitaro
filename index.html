@@ -11,6 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="Tancítaro Inv" />
   <!-- SheetJS empaquetado localmente dentro del APK para importar .xlsx 100% sin internet -->
   <script src="./xlsx.full.min.js" defer></script>
+  <!-- Firebase SDK (sincronización multiusuario en tiempo real + caché offline) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
   <style>
     :root {
       --red: #D91E18;
@@ -814,9 +817,264 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Multi-user Header & Sync Badges */
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9CA3AF;
+      flex-shrink: 0;
+    }
+    .sync-dot.online { background: #34D399; box-shadow: 0 0 6px #34D399; }
+    .sync-dot.offline { background: #FBBF24; }
+    .sync-dot.local { background: #D1D5DB; }
+
+    .user-chip-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      max-width: 105px;
+    }
+    .user-chip-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90px;
+    }
+    .user-chip-btn small {
+      font-size: 9.5px;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--red) 0%, #8C0F0B 100%);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+    .login-overlay.hidden { display: none !important; }
+
+    .login-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+    }
+
+    .login-logo {
+      width: 150px;
+      height: 82px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .login-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .login-sub {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .pin-input {
+      letter-spacing: 10px;
+      text-align: center;
+      font-size: 24px !important;
+      font-weight: 800 !important;
+    }
+
+    .login-error {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .login-cloud-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 4px 2px;
+      text-decoration: underline;
+    }
+
+    /* Management Lists */
+    .item-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .item-list-row:last-child { border-bottom: none; }
+
+    .role-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .role-tag.admin { background: #FEE2E2; color: #991B1B; }
+    .role-tag.capturista { background: #DBEAFE; color: #1E40AF; }
+
+    .edited-meta {
+      width: 100%;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .branch-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .branch-bar label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .branch-bar select {
+      flex: 1;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #F9FAFB;
+    }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: #F9FAFB;
+      resize: vertical;
+    }
+
+    body.role-capturista .admin-only { display: none !important; }
+    body.hide-costs .cost-sensitive { display: none !important; }
+
   </style>
 </head>
 <body>
+
+  <!-- PANTALLA DE ACCESO (NOMBRE + PIN) -->
+  <div class="login-overlay" id="loginScreen">
+    <div class="login-card">
+      <img id="loginLogo" class="login-logo" src="./logo.png" alt="Hamburguesas Tancítaro" />
+      <h2 class="login-title">Inventarios Hamburguesas Tancítaro</h2>
+      <p class="login-sub">Inicia sesión con tu nombre y PIN de 4 dígitos</p>
+
+      <div id="loginError" class="login-error hidden"></div>
+
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="loginUserSelect">Usuario</label>
+          <select id="loginUserSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label for="loginPinInput">PIN (4 dígitos)</label>
+          <input type="password" id="loginPinInput" class="pin-input" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="••••" autocomplete="off" required />
+        </div>
+        <button class="btn btn-primary" type="submit">Entrar al Inventario</button>
+      </form>
+
+      <div class="login-cloud-row">
+        <span id="loginCloudStatus">Modo local</span>
+        <button type="button" class="link-btn" onclick="openFirebaseModalFromLogin()">Configurar Firebase</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Header -->
   <header class="app-header">
@@ -829,10 +1087,20 @@
           <span>CONTROL DE INVENTARIOS</span>
         </div>
         <div class="brand-name">Inventarios Hamburguesas Tancítaro</div>
-        <button class="period-pill" id="headerPeriodBtn" type="button" onclick="switchTab('gestion')">
-          <span id="headerPeriodText">2026-12</span>
-        </button>
+        <div class="header-meta-row">
+          <button class="period-pill" id="headerPeriodBtn" type="button" onclick="switchTab('gestion')">
+            <span id="headerPeriodText">2026-12 · Madrazo</span>
+          </button>
+          <span class="sync-pill" id="syncBadge">
+            <span class="sync-dot local" id="syncDot"></span>
+            <span id="syncText">Local</span>
+          </span>
+        </div>
       </div>
+      <button class="user-chip-btn" type="button" onclick="logoutUser()" title="Cambiar de usuario">
+        <span id="headerUserName">Admin</span>
+        <small id="headerUserRole">Salir</small>
+      </button>
     </div>
   </header>
 
@@ -840,16 +1108,31 @@
 
     <!-- TAB 1: INVENTARIO -->
     <section id="tab-inventario" class="tab-pane active">
+      <div class="branch-bar" id="quickBranchBar">
+        <label for="quickBranchSelect">Sucursal:</label>
+        <select id="quickBranchSelect" onchange="switchBranch(this.value)"></select>
+      </div>
+
       <div class="kpi-grid">
-        <div class="kpi-card">
+        <div class="kpi-card cost-sensitive">
           <div class="kpi-label">Costo Inv. Final</div>
           <div class="kpi-value red" id="kpiFinalCost">$0.00</div>
           <div class="kpi-sub" id="kpiProdCount">0 productos</div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card cost-sensitive">
           <div class="kpi-label">Utilizado en el mes</div>
           <div class="kpi-value green" id="kpiUsedCost">$0.00</div>
           <div class="kpi-sub">Costo consumido</div>
+        </div>
+        <div class="kpi-card hidden" id="kpiCap1">
+          <div class="kpi-label">Conteo Inv. Final</div>
+          <div class="kpi-value red" id="kpiCapCountedVal">0 / 0</div>
+          <div class="kpi-sub">Productos capturados</div>
+        </div>
+        <div class="kpi-card hidden" id="kpiCap2">
+          <div class="kpi-label">Entradas del Mes</div>
+          <div class="kpi-value green" id="kpiCapEntriesVal">0</div>
+          <div class="kpi-sub">Artículos con compras</div>
         </div>
       </div>
 
@@ -869,7 +1152,7 @@
           <span>Resumen Mensual</span>
           <span style="font-size:12px;color:var(--muted);" id="reportPeriodLabel"></span>
         </div>
-        <div class="kpi-grid" style="margin-bottom:10px;">
+        <div class="kpi-grid cost-sensitive" style="margin-bottom:10px;">
           <div class="kpi-card" style="background:var(--red-soft);border-color:#FECACA;">
             <div class="kpi-label">Costo Inv. Final</div>
             <div class="kpi-value red" id="repFinalCost">$0.00</div>
@@ -879,7 +1162,7 @@
             <div class="kpi-value green" id="repUsedCost">$0.00</div>
           </div>
         </div>
-        <div class="kpi-grid" style="margin-bottom:14px;">
+        <div class="kpi-grid cost-sensitive" style="margin-bottom:14px;">
           <div class="kpi-card">
             <div class="kpi-label">Costo Inv. Inicial</div>
             <div class="kpi-value dark" style="font-size:17px;" id="repInitCost">$0.00</div>
@@ -901,7 +1184,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel cost-sensitive">
         <div class="panel-title">
           <span>Costo por Categoría</span>
           <div class="chart-toggle">
@@ -923,30 +1206,74 @@
 
     <!-- TAB 3: GESTIÓN -->
     <section id="tab-gestion" class="tab-pane">
-      <!-- PWA Install banner (shown when installable) -->
-      <div id="installPanel" class="panel hidden" style="border-color:#FECACA;background:var(--red-soft);">
-        <div class="panel-title" style="color:var(--red);">Instalar App en tu celular</div>
-        <p class="panel-desc" style="color:#7F1D1D;">Agrega <strong>Inventarios Hamburguesas Tancítaro</strong> a tu pantalla de inicio para usarla sin internet como app nativa.</p>
-        <button class="btn btn-primary" type="button" id="installPwaBtn">Instalar Aplicación</button>
+      <!-- Sesión Actual -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Sesión Actual</span>
+          <span class="role-tag admin" id="sessionRoleBadge">Administrador</span>
+        </div>
+        <p class="panel-desc" id="sessionSummaryText" style="margin-bottom:10px;">Usuario activo</p>
+        <button class="btn btn-secondary" type="button" onclick="logoutUser()">Cambiar de Usuario / Cerrar Sesión</button>
       </div>
 
+      <!-- Periodo y Sucursal Activa -->
       <div class="panel">
-        <div class="panel-title">Periodo y Sucursal</div>
+        <div class="panel-title">Periodo y Sucursal Activa</div>
         <div class="dual-inputs">
           <div class="form-group" style="margin-bottom:0;">
             <label for="cfgMonth">Mes de inventario</label>
-            <input type="month" id="cfgMonth" onchange="saveSettings()" />
+            <input type="month" id="cfgMonth" onchange="onMonthChanged(this.value)" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label for="cfgBranch">Sucursal (opcional)</label>
-            <input type="text" id="cfgBranch" placeholder="Ej. Matriz / Centro" oninput="saveSettings()" />
+            <label for="cfgBranchSelect">Sucursal</label>
+            <select id="cfgBranchSelect" onchange="switchBranch(this.value)"></select>
           </div>
         </div>
       </div>
 
-      <div class="panel">
+      <!-- Conexión Firebase (Solo Admin) -->
+      <div class="panel admin-only" style="border-color:#BFDBFE;background:#EFF6FF;">
+        <div class="panel-title" style="color:#1E3A8A;">
+          <span>Nube Multiusuario (Firebase)</span>
+          <span style="font-size:12px;" id="cloudStatusLabel">Sin configurar</span>
+        </div>
+        <p class="panel-desc" style="color:#1E40AF;">Conecta tu proyecto gratuito de Firebase Firestore para que varios celulares editen al mismo tiempo en tiempo real.</p>
+        <div class="stack-gap">
+          <button class="btn btn-primary" type="button" onclick="openFirebaseModal()">Configurar / Editar Conexión Firebase</button>
+          <button class="btn btn-secondary" type="button" onclick="uploadLocalCatalogToCloud()">Subir catálogo local de este teléfono a la nube</button>
+        </div>
+      </div>
+
+      <!-- Administración de Sucursales (Solo Admin) -->
+      <div class="panel admin-only">
+        <div class="panel-title">Sucursales Separadas</div>
+        <p class="panel-desc">Cada sucursal lleva su propio inventario mensual independiente.</p>
+        <div id="branchesManageList" style="margin-bottom:10px;"></div>
+        <div class="dual-inputs" style="margin-bottom:10px;">
+          <input type="text" id="newBranchNameInput" placeholder="Nombre nueva sucursal..." style="padding:10px;border-radius:10px;border:1px solid #D1D5DB;font-size:14px;" />
+          <button class="btn btn-primary" type="button" style="padding:10px 12px;" onclick="addBranchFromInput()">+ Agregar</button>
+        </div>
+        <button class="btn btn-secondary" type="button" onclick="copyCatalogToOtherBranch()">Copiar catálogo actual a otra sucursal (en 0)</button>
+      </div>
+
+      <!-- Usuarios y Roles (Solo Admin) -->
+      <div class="panel admin-only">
+        <div class="panel-title">
+          <span>Usuarios y PINs</span>
+          <button type="button" class="btn-sum-entry" style="background:var(--red);" onclick="openUserModal()">+ Usuario</button>
+        </div>
+        <p class="panel-desc">Crea accesos con nombre y PIN de 4 dígitos. Los <strong>Capturistas</strong> solo capturan existencias y entradas en su sucursal.</p>
+        <div id="usersManageList" style="margin-bottom:10px;"></div>
+        <label class="switch-row" style="margin:8px 0 0;padding-top:10px;border-top:1px solid var(--border);">
+          <span>Permitir que Capturistas vean costos ($)</span>
+          <input type="checkbox" id="cfgShowCostsCap" onchange="toggleShowCostsToCapturista(this.checked)" />
+        </label>
+      </div>
+
+      <!-- Catálogo en Excel (Solo Admin) -->
+      <div class="panel admin-only">
         <div class="panel-title">Catálogo en Excel</div>
-        <p class="panel-desc">Descarga la plantilla oficial con columnas de producto completo y abierto, llena tu catálogo en Excel e impórtalo aquí.</p>
+        <p class="panel-desc">Descarga la plantilla oficial con columnas de producto completo y abierto, llena tu catálogo en Excel e impórtalo en la sucursal activa.</p>
         <div class="stack-gap">
           <button class="btn btn-secondary" type="button" onclick="downloadTemplate()">
             Descargar Plantilla Excel (.xlsx)
@@ -958,19 +1285,21 @@
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">Cierre de Mes</div>
-        <p class="panel-desc">Pasa tu <strong>Inventario Final</strong> actual como <strong>Inventario Inicial</strong> del mes siguiente y reinicia Entradas y Final a 0.</p>
+      <!-- Cierre de Mes (Solo Admin) -->
+      <div class="panel admin-only">
+        <div class="panel-title">Cierre de Mes (Sucursal Activa)</div>
+        <p class="panel-desc">Pasa el <strong>Inventario Final</strong> de esta sucursal como <strong>Inventario Inicial</strong> del mes siguiente y reinicia Entradas y Final a 0.</p>
         <button class="btn btn-warning" type="button" onclick="closeMonthAndRollover()">
           Cerrar Mes e Iniciar el Siguiente
         </button>
       </div>
 
-      <div class="panel">
+      <!-- Logo (Solo Admin) -->
+      <div class="panel admin-only">
         <div class="panel-title">Logo de la Aplicación</div>
         <div class="logo-preview-box">
           <img id="settingsLogoPreview" src="./logo.png" alt="Logo actual" />
-          <div style="font-size:12.5px;color:var(--muted);">Logotipo oficial integrado de <strong>Hamburguesas Tancítaro</strong>. Puedes cambiarlo si lo necesitas.</div>
+          <div style="font-size:12.5px;color:var(--muted);">Logotipo oficial integrado de <strong>Hamburguesas Tancítaro</strong>.</div>
         </div>
         <div class="btn-row">
           <button class="btn btn-secondary" type="button" onclick="document.getElementById('logoFileInput').click()">Cambiar imagen</button>
@@ -979,8 +1308,9 @@
         <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
       </div>
 
-      <div class="panel">
-        <div class="panel-title">Respaldo y Datos</div>
+      <!-- Respaldo y Datos (Solo Admin) -->
+      <div class="panel admin-only">
+        <div class="panel-title">Respaldo y Datos (Sucursal Activa)</div>
         <div class="stack-gap">
           <div class="btn-row">
             <button class="btn btn-secondary" type="button" onclick="exportBackupJson()">Guardar respaldo</button>
@@ -989,7 +1319,7 @@
           <input type="file" id="backupInput" accept=".json" class="hidden" onchange="importBackupJson(event)" />
           <div class="btn-row">
             <button class="btn btn-secondary" type="button" onclick="loadSampleData()">Cargar ejemplos</button>
-            <button class="btn btn-danger-outline" type="button" onclick="clearAllProducts()">Vaciar catálogo</button>
+            <button class="btn btn-danger-outline" type="button" onclick="clearAllProducts()">Vaciar sucursal</button>
           </div>
         </div>
       </div>
@@ -998,7 +1328,7 @@
   </main>
 
   <!-- Floating Add Button -->
-  <button class="fab" id="fabAdd" type="button" aria-label="Agregar producto" onclick="openProductModal()">+</button>
+  <button class="fab admin-only" id="fabAdd" type="button" aria-label="Agregar producto" onclick="openProductModal()">+</button>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
@@ -1116,13 +1446,93 @@
     </div>
   </div>
 
+    <!-- Modal: Add / Edit User -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="userModalTitle">Agregar Usuario</h3>
+        <button class="modal-close" type="button" onclick="closeModal('userModal')">&times;</button>
+      </div>
+      <form id="userForm" onsubmit="saveUserForm(event)">
+        <input type="hidden" id="editUserId" />
+        <div class="form-group">
+          <label for="uName">Nombre *</label>
+          <input type="text" id="uName" placeholder="Ej. Alejandro, Juan, María..." required />
+        </div>
+        <div class="dual-inputs" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="uPin">PIN (4 dígitos) *</label>
+            <input type="text" id="uPin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Ej. 4821" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="uRole">Rol *</label>
+            <select id="uRole" onchange="onUserRoleChange()">
+              <option value="capturista">Capturista</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="uBranch">Sucursal asignada</label>
+          <select id="uBranch"></select>
+        </div>
+        <button class="btn btn-primary" type="submit">Guardar Usuario</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Firebase Configuration -->
+  <div class="modal-backdrop" id="firebaseModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Conectar a Firebase (Gratis)</h3>
+        <button class="modal-close" type="button" onclick="closeModal('firebaseModal')">&times;</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+        Pega aquí el bloque <code>firebaseConfig</code> que te da tu consola de Firebase (<strong>Configuración del proyecto → Tus apps → Web</strong>).
+      </p>
+      <div class="form-group">
+        <label for="fbConfigText">Código firebaseConfig (o JSON)</label>
+        <textarea id="fbConfigText" class="code-box" placeholder='Ejemplo:
+const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "...",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+};'></textarea>
+      </div>
+      <div class="stack-gap">
+        <button class="btn btn-primary" type="button" onclick="saveFirebaseConfigFromModal()">Conectar y Guardar</button>
+        <button class="btn btn-danger-outline" type="button" onclick="disconnectFirebase()">Desconectar (usar solo local)</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
 /* =========================================================
-   STATE & STORAGE — INVENTARIOS HAMBURGUESAS TANCÍTARO
+   CONFIGURACIÓN DE FIREBASE (OPCIONAL: PEGA AQUÍ TUS CLAVES
+   SI QUIERES QUE TODOS LOS APKs YA VENGAN CONECTADOS)
    ========================================================= */
-const STORAGE_KEY = 'tancitaro_inventario_pwa_v1';
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+/* =========================================================
+   ESTADO, MULTIUSUARIO, SUCURSALES Y ALMACENAMIENTO LOCAL
+   ========================================================= */
+const LEGACY_STORAGE_KEY = 'tancitaro_inventario_pwa_v1';
+const CONFIG_STORAGE_KEY = 'tancitaro_app_config_v2';
+const SESSION_STORAGE_KEY = 'tancitaro_session_v2';
+const FB_CFG_STORAGE_KEY = 'tancitaro_firebase_cfg_v2';
 const OFFICIAL_LOGO = './logo.png';
 
 function getCurrentMonth() {
@@ -1130,72 +1540,106 @@ function getCurrentMonth() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function uid() {
+  return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function branchSlug(name) {
+  return String(name || 'general')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'general';
+}
+
+function invLocalKey(branch, month) {
+  return `tancitaro_inv_v2__${branchSlug(branch)}__${month}`;
+}
+
+function defaultUsers() {
+  return [
+    { id: 'u_admin', name: 'Admin', pin: '1234', role: 'admin', branch: 'Todas' },
+    { id: 'u_capt', name: 'Capturista', pin: '0000', role: 'capturista', branch: 'Madrazo' }
+  ];
+}
+
+function defaultBranches() {
+  return ['Madrazo', 'Vibar', 'Hidalgo', 'Centro'];
+}
+
 function defaultSamples() {
   return [
     {
       id: uid(), name: 'Carne gruesa', category: 'Carnes',
       completeUnit: 'Caja', hasOpen: true, openUnit: 'piezas', equiv: 40, cost: 1200,
-      iniComp: 3, iniAb: 15, entComp: 5, entAb: 0, finComp: 2, finAb: 30
+      iniComp: 3, iniAb: 15, entComp: 5, entAb: 0, finComp: 2, finAb: 30, updatedBy: '', updatedAt: 0
     },
     {
       id: uid(), name: 'Pan de hamburguesa', category: 'Panadería',
       completeUnit: 'Paquete', hasOpen: true, openUnit: 'piezas', equiv: 12, cost: 96,
-      iniComp: 10, iniAb: 4, entComp: 25, entAb: 0, finComp: 8, finAb: 6
+      iniComp: 10, iniAb: 4, entComp: 25, entAb: 0, finComp: 8, finAb: 6, updatedBy: '', updatedAt: 0
     },
     {
       id: uid(), name: 'Queso amarillo', category: 'Lácteos',
       completeUnit: 'Caja', hasOpen: true, openUnit: 'rebanadas', equiv: 160, cost: 480,
-      iniComp: 2, iniAb: 40, entComp: 4, entAb: 0, finComp: 1, finAb: 90
+      iniComp: 2, iniAb: 40, entComp: 4, entAb: 0, finComp: 1, finAb: 90, updatedBy: '', updatedAt: 0
     },
     {
       id: uid(), name: 'Papas a la francesa', category: 'Congelados',
       completeUnit: 'Caja', hasOpen: true, openUnit: 'bolsas', equiv: 6, cost: 540,
-      iniComp: 4, iniAb: 2, entComp: 8, entAb: 0, finComp: 3, finAb: 1
+      iniComp: 4, iniAb: 2, entComp: 8, entAb: 0, finComp: 3, finAb: 1, updatedBy: '', updatedAt: 0
     },
     {
       id: uid(), name: 'Tocino ahumado', category: 'Carnes',
       completeUnit: 'Paquete', hasOpen: true, openUnit: 'kg', equiv: 2, cost: 340,
-      iniComp: 3, iniAb: 0.5, entComp: 4, entAb: 0, finComp: 2, finAb: 0.8
+      iniComp: 3, iniAb: 0.5, entComp: 4, entAb: 0, finComp: 2, finAb: 0.8, updatedBy: '', updatedAt: 0
     },
     {
-      id: uid(), name: 'Aceite vegetal', category: 'Abarrotes',
+      id: uid(), name: 'Aceite vegetal', category: 'Aderezos y Abarrotes',
       completeUnit: 'Bidón', hasOpen: true, openUnit: 'L', equiv: 20, cost: 680,
-      iniComp: 2, iniAb: 8, entComp: 3, entAb: 0, finComp: 1, finAb: 12
+      iniComp: 2, iniAb: 8, entComp: 3, entAb: 0, finComp: 1, finAb: 12, updatedBy: '', updatedAt: 0
     }
   ];
 }
 
-function uid() {
-  return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-}
+let appConfig = {
+  branches: defaultBranches(),
+  users: defaultUsers(),
+  customLogo: '',
+  showCostsToCapturista: false
+};
+
+let currentUser = null;
 
 let state = {
   month: getCurrentMonth(),
-  branch: '',
-  customLogo: '',
+  branch: 'Madrazo',
   products: []
 };
 
 let activeCategory = 'Todas';
 let chartMode = 'final';
-let deferredInstallPrompt = null;
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state.month = parsed.month || getCurrentMonth();
-      state.branch = parsed.branch || '';
-      state.customLogo = parsed.customLogo || '';
-      state.products = Array.isArray(parsed.products) ? parsed.products.map(normalizeProduct) : [];
-    } else {
-      state.products = defaultSamples();
-      saveState();
-    }
-  } catch (e) {
-    state.products = defaultSamples();
+// Firebase runtime handles
+let fbDb = null;
+let fbConnected = false;
+let unsubConfig = null;
+let unsubItems = null;
+
+function isAdmin() {
+  return Boolean(currentUser && currentUser.role === 'admin');
+}
+
+function canSeeCosts() {
+  return isAdmin() || Boolean(appConfig.showCostsToCapturista);
+}
+
+function getAllowedBranches() {
+  if (!currentUser || isAdmin() || currentUser.branch === 'Todas') {
+    return appConfig.branches.slice();
   }
+  if (appConfig.branches.includes(currentUser.branch)) {
+    return [currentUser.branch];
+  }
+  return [currentUser.branch];
 }
 
 function normalizeProduct(p) {
@@ -1215,16 +1659,801 @@ function normalizeProduct(p) {
     entComp: Math.max(0, Number(p.entComp) || 0),
     entAb: hasOpen ? Math.max(0, Number(p.entAb) || 0) : 0,
     finComp: Math.max(0, Number(p.finComp) || 0),
-    finAb: hasOpen ? Math.max(0, Number(p.finAb) || 0) : 0
+    finAb: hasOpen ? Math.max(0, Number(p.finAb) || 0) : 0,
+    updatedBy: String(p.updatedBy || ''),
+    updatedAt: Number(p.updatedAt) || 0
   };
 }
 
-function saveState() {
+function saveConfigLocal() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(appConfig));
+  } catch (e) {}
+}
+
+function saveBranchLocal(branch = state.branch, month = state.month, products = state.products) {
+  try {
+    localStorage.setItem(invLocalKey(branch, month), JSON.stringify({
+      branch, month, products, savedAt: Date.now()
+    }));
   } catch (e) {
-    showToast('Aviso: espacio de almacenamiento lleno.');
+    showToast('Aviso: espacio local lleno.');
   }
+}
+
+function loadBranchLocal(branch, month) {
+  try {
+    const raw = localStorage.getItem(invLocalKey(branch, month));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.products)) {
+        return parsed.products.map(normalizeProduct);
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function loadInitialLocalData() {
+  // 1. Load v2 appConfig
+  try {
+    const rawCfg = localStorage.getItem(CONFIG_STORAGE_KEY);
+    if (rawCfg) {
+      const parsed = JSON.parse(rawCfg);
+      if (Array.isArray(parsed.branches) && parsed.branches.length) appConfig.branches = parsed.branches;
+      if (Array.isArray(parsed.users) && parsed.users.length) appConfig.users = parsed.users;
+      if (parsed.customLogo !== undefined) appConfig.customLogo = parsed.customLogo;
+      if (parsed.showCostsToCapturista !== undefined) appConfig.showCostsToCapturista = Boolean(parsed.showCostsToCapturista);
+    }
+  } catch (e) {}
+
+  // 2. Migrate legacy v1 data seamlessly if user already had products on their phone
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw) {
+      const leg = JSON.parse(legacyRaw);
+      const legBranch = (leg.branch || 'Madrazo').trim() || 'Madrazo';
+      const legMonth = leg.month || getCurrentMonth();
+      if (!appConfig.branches.includes(legBranch)) {
+        appConfig.branches.unshift(legBranch);
+      }
+      if (leg.customLogo && !appConfig.customLogo) {
+        appConfig.customLogo = leg.customLogo;
+      }
+      if (Array.isArray(leg.products) && leg.products.length && !loadBranchLocal(legBranch, legMonth)) {
+        saveBranchLocal(legBranch, legMonth, leg.products.map(normalizeProduct));
+      }
+      state.branch = legBranch;
+      state.month = legMonth;
+      saveConfigLocal();
+    }
+  } catch (e) {}
+
+  // 3. Restore last active session if valid
+  try {
+    const rawSes = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (rawSes) {
+      const ses = JSON.parse(rawSes);
+      const found = appConfig.users.find(u => u.id === ses.userId);
+      if (found) {
+        currentUser = found;
+        if (ses.month) state.month = ses.month;
+        if (ses.branch && getAllowedBranches().includes(ses.branch)) {
+          state.branch = ses.branch;
+        } else {
+          state.branch = getAllowedBranches()[0] || appConfig.branches[0] || 'Madrazo';
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 4. Load active branch inventory from local cache
+  const cached = loadBranchLocal(state.branch, state.month);
+  if (cached !== null) {
+    state.products = cached;
+  } else {
+    state.products = defaultSamples();
+    saveBranchLocal();
+  }
+}
+
+function saveSessionLocal() {
+  try {
+    if (currentUser) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+        userId: currentUser.id,
+        branch: state.branch,
+        month: state.month
+      }));
+    } else {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+  } catch (e) {}
+}
+
+/* =========================================================
+   FIREBASE CLOUD SYNC (FIRESTORE REAL-TIME + OFFLINE CACHE)
+   ========================================================= */
+function getActiveFirebaseConfig() {
+  if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey && EMBEDDED_FIREBASE_CONFIG.projectId) {
+    return EMBEDDED_FIREBASE_CONFIG;
+  }
+  try {
+    const raw = localStorage.getItem(FB_CFG_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function setSyncStatus(mode, text) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  const lbl = document.getElementById('cloudStatusLabel');
+  const loginLbl = document.getElementById('loginCloudStatus');
+  if (dot) dot.className = 'sync-dot ' + mode;
+  if (txt) txt.textContent = text;
+  if (lbl) lbl.textContent = mode === 'online' ? 'Conectado en tiempo real' : (mode === 'offline' ? 'Sin señal (sincroniza al volver)' : 'Solo local');
+  if (loginLbl) loginLbl.textContent = mode === 'online' ? 'Conectado a Firebase' : (mode === 'offline' ? 'Firebase (sin señal)' : 'Modo local (sin Firebase)');
+}
+
+function initFirebaseIfConfigured() {
+  const cfg = getActiveFirebaseConfig();
+  if (!cfg) {
+    fbConnected = false;
+    setSyncStatus('local', 'Local');
+    return false;
+  }
+
+  if (!window.firebase || !window.firebase.firestore) {
+    setSyncStatus('offline', 'Sin SDK');
+    return false;
+  }
+
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(cfg);
+    } else {
+      const existing = firebase.apps[0];
+      if (existing.options.projectId !== cfg.projectId) {
+        // Need reload to switch Firebase project cleanly
+        showToast('Reiniciando conexión al nuevo proyecto Firebase...');
+        setTimeout(() => location.reload(), 600);
+        return false;
+      }
+    }
+
+    fbDb = firebase.firestore();
+    fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    fbConnected = true;
+    setSyncStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine ? 'En línea' : 'Sin señal');
+    attachConfigListener();
+    attachBranchListener();
+    return true;
+  } catch (err) {
+    console.error('Error iniciando Firebase:', err);
+    fbConnected = false;
+    setSyncStatus('local', 'Error FB');
+    showToast('Error en configuración de Firebase. Revisa las claves.');
+    return false;
+  }
+}
+
+function attachConfigListener() {
+  if (!fbDb) return;
+  if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+
+  const cfgRef = fbDb.collection('tancitaro_config').doc('main');
+  unsubConfig = cfgRef.onSnapshot((snap) => {
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (Array.isArray(d.branches) && d.branches.length) appConfig.branches = d.branches;
+      if (Array.isArray(d.users) && d.users.length) appConfig.users = d.users;
+      if (d.customLogo !== undefined) appConfig.customLogo = d.customLogo;
+      if (d.showCostsToCapturista !== undefined) appConfig.showCostsToCapturista = Boolean(d.showCostsToCapturista);
+      saveConfigLocal();
+
+      // Re-validate current user against updated cloud users
+      if (currentUser) {
+        const refreshed = appConfig.users.find(u => u.id === currentUser.id);
+        if (!refreshed) {
+          logoutUser();
+          showToast('Tu usuario fue modificado por el administrador.');
+          return;
+        }
+        currentUser = refreshed;
+        const allowed = getAllowedBranches();
+        if (!allowed.includes(state.branch)) {
+          state.branch = allowed[0] || appConfig.branches[0];
+          attachBranchListener();
+        }
+      }
+      renderLoginUsers();
+      renderAll();
+    } else {
+      // First time connecting to a fresh Firebase project: seed config
+      saveConfigToCloud();
+    }
+    setSyncStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine ? 'En línea' : 'Sin señal');
+  }, (err) => {
+    console.error('Firestore config listener error:', err);
+    if (err.code === 'permission-denied') {
+      showToast('Firebase rechazó permisos. Revisa las Reglas de Firestore.');
+    }
+    setSyncStatus('offline', 'Error reglas');
+  });
+}
+
+function saveConfigToCloud() {
+  saveConfigLocal();
+  if (!fbDb) return Promise.resolve();
+  return fbDb.collection('tancitaro_config').doc('main').set({
+    branches: appConfig.branches,
+    users: appConfig.users,
+    customLogo: appConfig.customLogo || '',
+    showCostsToCapturista: Boolean(appConfig.showCostsToCapturista),
+    updatedAt: Date.now(),
+    updatedBy: currentUser ? currentUser.name : 'Sistema'
+  }, { merge: true }).catch(err => console.error('Error guardando config:', err));
+}
+
+function getBranchItemsRef(branch = state.branch, month = state.month) {
+  return fbDb.collection('tancitaro_inventories').doc(`${branchSlug(branch)}__${month}`).collection('items');
+}
+
+function attachBranchListener() {
+  if (unsubItems) { unsubItems(); unsubItems = null; }
+  if (!fbDb) return;
+
+  const targetBranch = state.branch;
+  const targetMonth = state.month;
+  const itemsRef = getBranchItemsRef(targetBranch, targetMonth);
+
+  unsubItems = itemsRef.onSnapshot((snapshot) => {
+    // Ignore stale callback if user already switched branch/month
+    if (targetBranch !== state.branch || targetMonth !== state.month) return;
+
+    const list = [];
+    snapshot.forEach(doc => {
+      list.push(normalizeProduct({ ...doc.data(), id: doc.id }));
+    });
+    list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+    state.products = list;
+    saveBranchLocal(targetBranch, targetMonth, list);
+    renderAll();
+
+    const fromCache = snapshot.metadata && snapshot.metadata.fromCache;
+    setSyncStatus(fromCache && !navigator.onLine ? 'offline' : 'online', fromCache && !navigator.onLine ? 'Sin señal' : 'En línea');
+  }, (err) => {
+    console.error('Firestore items listener error:', err);
+    setSyncStatus('offline', 'Sin conexión');
+  });
+}
+
+function saveSingleProductToCloud(prod) {
+  saveBranchLocal();
+  if (!fbDb) return Promise.resolve();
+  const payload = {
+    ...prod,
+    updatedBy: currentUser ? currentUser.name : 'Usuario',
+    updatedAt: Date.now()
+  };
+  return getBranchItemsRef().doc(prod.id).set(payload, { merge: true })
+    .catch(err => console.error('Error guardando producto en Firebase:', err));
+}
+
+function updateProductFieldCloud(id, fieldsObj) {
+  saveBranchLocal();
+  if (!fbDb) return Promise.resolve();
+  const payload = {
+    ...fieldsObj,
+    updatedBy: currentUser ? currentUser.name : 'Usuario',
+    updatedAt: Date.now()
+  };
+  return getBranchItemsRef().doc(id).set(payload, { merge: true })
+    .catch(err => console.error('Error actualizando campo en Firebase:', err));
+}
+
+function deleteSingleProductFromCloud(id) {
+  saveBranchLocal();
+  if (!fbDb) return Promise.resolve();
+  return getBranchItemsRef().doc(id).delete()
+    .catch(err => console.error('Error borrando producto en Firebase:', err));
+}
+
+async function replaceBranchInCloud(branch, month, productsList) {
+  saveBranchLocal(branch, month, productsList);
+  if (!fbDb) return;
+  const colRef = getBranchItemsRef(branch, month);
+  const existing = await colRef.get();
+  const newIds = new Set(productsList.map(p => p.id));
+
+  const ops = [];
+  existing.forEach(doc => {
+    if (!newIds.has(doc.id)) ops.push({ type: 'del', ref: doc.ref });
+  });
+  productsList.forEach(p => {
+    ops.push({
+      type: 'set',
+      ref: colRef.doc(p.id),
+      data: {
+        ...p,
+        updatedBy: currentUser ? currentUser.name : 'Admin',
+        updatedAt: Date.now()
+      }
+    });
+  });
+
+  // Firestore batch limit is 500 ops; chunk by 400
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = fbDb.batch();
+    ops.slice(i, i + 400).forEach(op => {
+      if (op.type === 'del') batch.delete(op.ref);
+      else batch.set(op.ref, op.data, { merge: true });
+    });
+    await batch.commit();
+  }
+}
+
+async function uploadLocalCatalogToCloud() {
+  if (!isAdmin()) return;
+  if (!fbDb) {
+    showToast('Primero configura tu conexión a Firebase.');
+    openFirebaseModal();
+    return;
+  }
+  // Check both current branch local cache and legacy v1 storage
+  let localList = loadBranchLocal(state.branch, state.month) || [];
+  if (!localList.length) {
+    try {
+      const leg = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}');
+      if (Array.isArray(leg.products) && leg.products.length) {
+        localList = leg.products.map(normalizeProduct);
+      }
+    } catch (e) {}
+  }
+  if (!localList.length) {
+    showToast('No se encontraron productos locales guardados en este teléfono.');
+    return;
+  }
+  const ok = confirm(
+    `Se subirán ${localList.length} productos locales a la nube en la sucursal "${state.branch}" (${state.month}).\n\n¿Deseas continuar?`
+  );
+  if (!ok) return;
+  try {
+    await saveConfigToCloud();
+    await replaceBranchInCloud(state.branch, state.month, localList);
+    showToast(`¡${localList.length} productos subidos a Firebase!`);
+  } catch (err) {
+    console.error(err);
+    showToast('Error al subir a Firebase. Revisa tus reglas o conexión.');
+  }
+}
+
+/* =========================================================
+   FIREBASE MODAL CONFIG PARSER
+   ========================================================= */
+function parseFirebaseConfigInput(rawText) {
+  const txt = String(rawText || '').trim();
+  if (!txt) return null;
+
+  // Try direct JSON first
+  try {
+    const j = JSON.parse(txt);
+    if (j && j.apiKey && j.projectId) return j;
+  } catch (e) {}
+
+  // Extract keys from JS snippet (const firebaseConfig = { apiKey: "...", ... })
+  const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+  const out = {};
+  keys.forEach(k => {
+    const rx = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+    const m = txt.match(rx);
+    if (m && m[1]) out[k] = m[1].trim();
+  });
+
+  if (out.apiKey && out.projectId) return out;
+  return null;
+}
+
+function openFirebaseModal() {
+  if (!isAdmin() && currentUser) return;
+  const cur = getActiveFirebaseConfig();
+  document.getElementById('fbConfigText').value = cur ? JSON.stringify(cur, null, 2) : '';
+  document.getElementById('firebaseModal').classList.add('open');
+}
+
+function openFirebaseModalFromLogin() {
+  const cur = getActiveFirebaseConfig();
+  document.getElementById('fbConfigText').value = cur ? JSON.stringify(cur, null, 2) : '';
+  document.getElementById('firebaseModal').classList.add('open');
+}
+
+function saveFirebaseConfigFromModal() {
+  const raw = document.getElementById('fbConfigText').value;
+  const parsed = parseFirebaseConfigInput(raw);
+  if (!parsed) {
+    showToast('No se detectó apiKey y projectId. Pega el bloque firebaseConfig completo.');
+    return;
+  }
+  localStorage.setItem(FB_CFG_STORAGE_KEY, JSON.stringify(parsed));
+  closeModal('firebaseModal');
+  const ok = initFirebaseIfConfigured();
+  if (ok) showToast('Conectado a Firebase correctamente');
+}
+
+function disconnectFirebase() {
+  if (!confirm('¿Desconectar Firebase en este dispositivo y volver a modo local?')) return;
+  localStorage.removeItem(FB_CFG_STORAGE_KEY);
+  if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+  if (unsubItems) { unsubItems(); unsubItems = null; }
+  fbDb = null;
+  fbConnected = false;
+  closeModal('firebaseModal');
+  setSyncStatus('local', 'Local');
+  showToast('Desconectado. Usando almacenamiento local.');
+}
+
+/* =========================================================
+   LOGIN, ROLES, USERS & BRANCHES MANAGEMENT
+   ========================================================= */
+function renderLoginUsers() {
+  const sel = document.getElementById('loginUserSelect');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = appConfig.users.map(u => {
+    const rolTxt = u.role === 'admin' ? 'Admin' : `Capturista · ${u.branch}`;
+    return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(rolTxt)})</option>`;
+  }).join('');
+  if (prev && appConfig.users.some(u => u.id === prev)) {
+    sel.value = prev;
+  }
+}
+
+function showLoginScreen() {
+  renderLoginUsers();
+  document.getElementById('loginPinInput').value = '';
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const userId = document.getElementById('loginUserSelect').value;
+  const pin = document.getElementById('loginPinInput').value.trim();
+  const errEl = document.getElementById('loginError');
+
+  const user = appConfig.users.find(u => u.id === userId);
+  if (!user || String(user.pin) !== pin) {
+    errEl.textContent = 'PIN incorrecto. Verifica tu usuario y vuelve a intentar.';
+    errEl.classList.remove('hidden');
+    document.getElementById('loginPinInput').value = '';
+    return;
+  }
+
+  errEl.classList.add('hidden');
+  currentUser = user;
+
+  // Pick allowed branch
+  const allowed = getAllowedBranches();
+  if (!allowed.includes(state.branch)) {
+    state.branch = allowed[0] || appConfig.branches[0] || 'Madrazo';
+  }
+  saveSessionLocal();
+  document.getElementById('loginScreen').classList.add('hidden');
+
+  // Load branch data
+  const cached = loadBranchLocal(state.branch, state.month);
+  state.products = cached !== null ? cached : [];
+  if (fbConnected) {
+    attachBranchListener();
+  }
+
+  applyRoleUI();
+  renderAll();
+  showToast(`Bienvenido, ${user.name}`);
+}
+
+function logoutUser() {
+  currentUser = null;
+  saveSessionLocal();
+  showLoginScreen();
+}
+
+function applyRoleUI() {
+  const admin = isAdmin();
+  const showCosts = canSeeCosts();
+  document.body.classList.toggle('role-capturista', !admin);
+  document.body.classList.toggle('hide-costs', !showCosts);
+
+  if (currentUser) {
+    document.getElementById('headerUserName').textContent = currentUser.name;
+    document.getElementById('headerUserRole').textContent = admin ? 'Admin · Salir' : 'Capt. · Salir';
+
+    const roleBadge = document.getElementById('sessionRoleBadge');
+    roleBadge.textContent = admin ? 'Administrador' : 'Capturista';
+    roleBadge.className = 'role-tag ' + (admin ? 'admin' : 'capturista');
+
+    document.getElementById('sessionSummaryText').innerHTML =
+      `Conectado como <strong>${escapeHtml(currentUser.name)}</strong> · Sucursal asignada: <strong>${escapeHtml(currentUser.branch)}</strong>.`;
+  }
+
+  // Toggle Capturista KPI cards vs Cost KPI cards
+  document.getElementById('kpiCap1').classList.toggle('hidden', showCosts);
+  document.getElementById('kpiCap2').classList.toggle('hidden', showCosts);
+
+  const chk = document.getElementById('cfgShowCostsCap');
+  if (chk) chk.checked = Boolean(appConfig.showCostsToCapturista);
+}
+
+function renderBranchSelectors() {
+  const allowed = getAllowedBranches();
+  const optionsHtml = allowed.map(b =>
+    `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`
+  ).join('');
+
+  const quickSel = document.getElementById('quickBranchSelect');
+  const cfgSel = document.getElementById('cfgBranchSelect');
+  if (quickSel) {
+    quickSel.innerHTML = optionsHtml;
+    quickSel.value = state.branch;
+    quickSel.disabled = allowed.length <= 1;
+  }
+  if (cfgSel) {
+    cfgSel.innerHTML = optionsHtml;
+    cfgSel.value = state.branch;
+    cfgSel.disabled = allowed.length <= 1;
+  }
+
+  // Admin branch management list
+  const listEl = document.getElementById('branchesManageList');
+  if (listEl) {
+    listEl.innerHTML = appConfig.branches.map(b => `
+      <div class="item-list-row">
+        <div>
+          <strong>${escapeHtml(b)}</strong>
+          ${b === state.branch ? ' <span class="cat-badge" style="margin-left:4px;">Activa</span>' : ''}
+        </div>
+        <div class="icon-actions">
+          ${b !== state.branch ? `<button type="button" class="btn-sum-entry" style="background:#374151;" onclick="switchBranch('${escapeAttr(b)}')">Abrir</button>` : ''}
+          ${appConfig.branches.length > 1 ? `<button type="button" class="icon-btn danger" title="Eliminar sucursal" onclick="deleteBranch('${escapeAttr(b)}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function switchBranch(newBranch) {
+  const allowed = getAllowedBranches();
+  if (!allowed.includes(newBranch)) {
+    showToast('No tienes permiso para acceder a esa sucursal.');
+    return;
+  }
+  if (newBranch === state.branch) return;
+
+  state.branch = newBranch;
+  activeCategory = 'Todas';
+  saveSessionLocal();
+
+  const cached = loadBranchLocal(state.branch, state.month);
+  state.products = cached !== null ? cached : [];
+
+  if (fbConnected) {
+    attachBranchListener();
+  }
+  renderAll();
+  showToast('Sucursal activa: ' + newBranch);
+}
+
+function onMonthChanged(newMonth) {
+  if (!newMonth) return;
+  state.month = newMonth;
+  saveSessionLocal();
+  const cached = loadBranchLocal(state.branch, state.month);
+  state.products = cached !== null ? cached : [];
+  if (fbConnected) {
+    attachBranchListener();
+  }
+  renderAll();
+  showToast('Periodo: ' + newMonth);
+}
+
+function addBranchFromInput() {
+  if (!isAdmin()) return;
+  const inp = document.getElementById('newBranchNameInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (appConfig.branches.some(b => b.toLowerCase() === name.toLowerCase())) {
+    showToast('Esa sucursal ya existe.');
+    return;
+  }
+  appConfig.branches.push(name);
+  inp.value = '';
+  saveConfigToCloud();
+  renderAll();
+  showToast('Sucursal agregada: ' + name);
+}
+
+function deleteBranch(name) {
+  if (!isAdmin()) return;
+  if (appConfig.branches.length <= 1) {
+    showToast('Debe existir al menos una sucursal.');
+    return;
+  }
+  if (!confirm(`¿Quitar la sucursal "${name}" de la lista?`)) return;
+  appConfig.branches = appConfig.branches.filter(b => b !== name);
+  if (state.branch === name) {
+    state.branch = appConfig.branches[0];
+    saveSessionLocal();
+    const cached = loadBranchLocal(state.branch, state.month);
+    state.products = cached !== null ? cached : [];
+    if (fbConnected) attachBranchListener();
+  }
+  saveConfigToCloud();
+  renderAll();
+  showToast('Sucursal eliminada');
+}
+
+async function copyCatalogToOtherBranch() {
+  if (!isAdmin()) return;
+  if (!state.products.length) {
+    showToast('La sucursal actual no tiene productos para copiar.');
+    return;
+  }
+  const others = appConfig.branches.filter(b => b !== state.branch);
+  if (!others.length) {
+    showToast('Agrega primero otra sucursal para poder copiar el catálogo.');
+    return;
+  }
+  const target = prompt(
+    `Escribe el nombre exacto de la sucursal destino para copiar los ${state.products.length} productos (con cantidades en 0):\n\nDisponibles: ${others.join(', ')}`,
+    others[0]
+  );
+  if (!target) return;
+  const match = others.find(b => b.toLowerCase() === target.trim().toLowerCase());
+  if (!match) {
+    showToast('Sucursal destino no encontrada.');
+    return;
+  }
+  const cloned = state.products.map(p => normalizeProduct({
+    ...p,
+    id: uid(),
+    iniComp: 0, iniAb: 0, entComp: 0, entAb: 0, finComp: 0, finAb: 0,
+    updatedBy: currentUser ? currentUser.name : 'Admin',
+    updatedAt: Date.now()
+  }));
+
+  await replaceBranchInCloud(match, state.month, cloned);
+  showToast(`Catálogo copiado a ${match} (${cloned.length} productos en 0)`);
+}
+
+function renderUsersManageList() {
+  const listEl = document.getElementById('usersManageList');
+  if (!listEl) return;
+  listEl.innerHTML = appConfig.users.map(u => `
+    <div class="item-list-row">
+      <div>
+        <strong>${escapeHtml(u.name)}</strong>
+        <span class="role-tag ${u.role === 'admin' ? 'admin' : 'capturista'}" style="margin-left:5px;">
+          ${u.role === 'admin' ? 'Admin' : 'Capturista'}
+        </span>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+          Sucursal: ${escapeHtml(u.branch)} · PIN: ${escapeHtml(u.pin)}
+        </div>
+      </div>
+      <div class="icon-actions">
+        <button type="button" class="icon-btn" title="Editar usuario" onclick="openUserModal('${u.id}')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        ${appConfig.users.length > 1 ? `<button type="button" class="icon-btn danger" title="Eliminar usuario" onclick="deleteUser('${u.id}')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openUserModal(userId = null) {
+  if (!isAdmin()) return;
+  const form = document.getElementById('userForm');
+  form.reset();
+  document.getElementById('editUserId').value = userId || '';
+
+  const uBranchSel = document.getElementById('uBranch');
+  uBranchSel.innerHTML = `<option value="Todas">Todas las sucursales</option>` +
+    appConfig.branches.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+
+  if (userId) {
+    const u = appConfig.users.find(x => x.id === userId);
+    if (!u) return;
+    document.getElementById('userModalTitle').textContent = 'Editar Usuario';
+    document.getElementById('uName').value = u.name;
+    document.getElementById('uPin').value = u.pin;
+    document.getElementById('uRole').value = u.role;
+    uBranchSel.value = u.branch || 'Todas';
+  } else {
+    document.getElementById('userModalTitle').textContent = 'Agregar Usuario';
+    document.getElementById('uRole').value = 'capturista';
+    uBranchSel.value = state.branch || appConfig.branches[0] || 'Todas';
+  }
+  onUserRoleChange();
+  document.getElementById('userModal').classList.add('open');
+}
+
+function onUserRoleChange() {
+  const role = document.getElementById('uRole').value;
+  const bSel = document.getElementById('uBranch');
+  if (role === 'admin') {
+    bSel.value = 'Todas';
+  }
+}
+
+function saveUserForm(e) {
+  e.preventDefault();
+  if (!isAdmin()) return;
+  const id = document.getElementById('editUserId').value;
+  const name = document.getElementById('uName').value.trim();
+  const pin = document.getElementById('uPin').value.trim();
+  const role = document.getElementById('uRole').value === 'admin' ? 'admin' : 'capturista';
+  const branch = role === 'admin' ? 'Todas' : (document.getElementById('uBranch').value || state.branch);
+
+  if (!/^\d{4,6}$/.test(pin)) {
+    showToast('El PIN debe tener entre 4 y 6 números.');
+    return;
+  }
+
+  if (id) {
+    const idx = appConfig.users.findIndex(u => u.id === id);
+    if (idx !== -1) {
+      // Prevent demoting the last admin
+      const otherAdmins = appConfig.users.filter(u => u.role === 'admin' && u.id !== id);
+      if (role !== 'admin' && otherAdmins.length === 0) {
+        showToast('Debe quedar al menos un Administrador activo.');
+        return;
+      }
+      appConfig.users[idx] = { id, name, pin, role, branch };
+      if (currentUser && currentUser.id === id) currentUser = appConfig.users[idx];
+    }
+    showToast('Usuario actualizado');
+  } else {
+    appConfig.users.push({ id: 'u_' + Date.now().toString(36), name, pin, role, branch });
+    showToast('Usuario agregado');
+  }
+
+  saveConfigToCloud();
+  closeModal('userModal');
+  renderLoginUsers();
+  renderAll();
+}
+
+function deleteUser(id) {
+  if (!isAdmin()) return;
+  const target = appConfig.users.find(u => u.id === id);
+  if (!target) return;
+  const otherAdmins = appConfig.users.filter(u => u.role === 'admin' && u.id !== id);
+  if (target.role === 'admin' && otherAdmins.length === 0) {
+    showToast('No puedes eliminar al único Administrador.');
+    return;
+  }
+  if (!confirm(`¿Eliminar al usuario "${target.name}"?`)) return;
+  appConfig.users = appConfig.users.filter(u => u.id !== id);
+  saveConfigToCloud();
+  renderLoginUsers();
+  renderAll();
+  showToast('Usuario eliminado');
+}
+
+function toggleShowCostsToCapturista(checked) {
+  if (!isAdmin()) return;
+  appConfig.showCostsToCapturista = Boolean(checked);
+  saveConfigToCloud();
+  applyRoleUI();
+  renderAll();
 }
 
 /* =========================================================
@@ -1244,16 +2473,14 @@ function calcProduct(p) {
   const finEquiv = finOpenTotal / eq;
   const usedEquiv = usedOpenTotal / eq;
 
-  const iniCost = iniEquiv * p.cost;
-  const entCost = entEquiv * p.cost;
-  const finCost = finEquiv * p.cost;
-  const usedCost = usedEquiv * p.cost;
-
   return {
     eq, openCost,
     iniOpenTotal, entOpenTotal, finOpenTotal, usedOpenTotal,
     iniEquiv, entEquiv, finEquiv, usedEquiv,
-    iniCost, entCost, finCost, usedCost,
+    iniCost: iniEquiv * p.cost,
+    entCost: entEquiv * p.cost,
+    finCost: finEquiv * p.cost,
+    usedCost: usedEquiv * p.cost,
     isNegativeUsed: usedOpenTotal < -0.0001
   };
 }
@@ -1266,6 +2493,17 @@ function formatMoney(n) {
 function fmtNum(n) {
   const r = Math.round((Number(n) || 0) * 100) / 100;
   return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function fmtTimeShort(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm} ${hh}:${mi}`;
 }
 
 function pluralUnit(unit, count) {
@@ -1306,18 +2544,22 @@ function getTotals() {
    UI RENDERING
    ========================================================= */
 function applyBranding() {
-  const logoSrc = state.customLogo || OFFICIAL_LOGO;
+  const logoSrc = appConfig.customLogo || OFFICIAL_LOGO;
   document.getElementById('headerLogo').src = logoSrc;
   document.getElementById('settingsLogoPreview').src = logoSrc;
-  const label = state.branch ? `${state.month} · ${state.branch}` : state.month;
+  const loginLogo = document.getElementById('loginLogo');
+  if (loginLogo) loginLogo.src = logoSrc;
+  const label = `${state.month} · ${state.branch}`;
   document.getElementById('headerPeriodText').textContent = label;
   document.getElementById('reportPeriodLabel').textContent = label;
   document.getElementById('cfgMonth').value = state.month;
-  document.getElementById('cfgBranch').value = state.branch;
 }
 
 function renderAll() {
   applyBranding();
+  applyRoleUI();
+  renderBranchSelectors();
+  renderUsersManageList();
   renderKPIs();
   renderCategoryChips();
   renderInventory();
@@ -1331,6 +2573,11 @@ function renderKPIs() {
   document.getElementById('kpiFinalCost').textContent = formatMoney(t.finCost);
   document.getElementById('kpiUsedCost').textContent = formatMoney(t.usedCost);
   document.getElementById('kpiProdCount').textContent = `${state.products.length} producto${state.products.length === 1 ? '' : 's'}`;
+
+  const countedFinal = state.products.filter(p => (p.finComp > 0 || p.finAb > 0)).length;
+  const withEntries = state.products.filter(p => (p.entComp > 0 || p.entAb > 0)).length;
+  document.getElementById('kpiCapCountedVal').textContent = `${countedFinal} / ${state.products.length}`;
+  document.getElementById('kpiCapEntriesVal').textContent = String(withEntries);
 }
 
 function renderCategoryChips() {
@@ -1358,23 +2605,33 @@ function renderInventory() {
 
   const container = document.getElementById('inventoryList');
   if (!list.length) {
+    const emptyMsg = isAdmin()
+      ? `Toca el botón rojo <strong>+</strong> para agregar un producto, importa tu catálogo desde <strong>Gestión</strong> o copia el catálogo de otra sucursal.`
+      : `Todavía no hay productos cargados en <strong>${escapeHtml(state.branch)}</strong> para <strong>${escapeHtml(state.month)}</strong>. Pide al Administrador cargar el catálogo.`;
     container.innerHTML = `
       <div class="empty-state">
-        <h4>No hay productos para mostrar</h4>
-        <p style="margin:0;">Toca el botón rojo <strong>+</strong> para agregar un producto o importa tu catálogo desde <strong>Gestión</strong>.</p>
+        <h4>Sin productos en ${escapeHtml(state.branch)}</h4>
+        <p style="margin:0;">${emptyMsg}</p>
       </div>`;
     return;
   }
+
+  const showCosts = canSeeCosts();
+  const admin = isAdmin();
 
   container.innerHTML = list.map(p => {
     const c = calcProduct(p);
     const compLbl = `${p.completeUnit} completa`;
     const openLbl = `${p.completeUnit} abierta (${p.openUnit})`;
-    const subInfo = p.hasOpen
-      ? `1 ${p.completeUnit} = ${fmtNum(p.equiv)} ${p.openUnit} · ${formatMoney(p.cost)}/${p.completeUnit} (${formatMoney(c.openCost)}/${p.openUnit})`
-      : `${formatMoney(p.cost)} / ${p.completeUnit}`;
+    const subInfo = showCosts
+      ? (p.hasOpen
+          ? `1 ${p.completeUnit} = ${fmtNum(p.equiv)} ${p.openUnit} · ${formatMoney(p.cost)}/${p.completeUnit} (${formatMoney(c.openCost)}/${p.openUnit})`
+          : `${formatMoney(p.cost)} / ${p.completeUnit}`)
+      : (p.hasOpen ? `1 ${p.completeUnit} = ${fmtNum(p.equiv)} ${p.openUnit}` : `Unidad: ${p.completeUnit}`);
 
     const usedBreakdown = formatQtyBreakdown(c.usedOpenTotal, p);
+    const usedDisplay = showCosts ? `${usedBreakdown} (${formatMoney(c.usedCost)})` : usedBreakdown;
+    const editedTxt = p.updatedBy ? `Última edición: ${p.updatedBy}${p.updatedAt ? ' · ' + fmtTimeShort(p.updatedAt) : ''}` : '';
 
     return `
       <article class="product-card" data-id="${p.id}">
@@ -1386,17 +2643,17 @@ function renderInventory() {
               <span>${escapeHtml(subInfo)}</span>
             </div>
           </div>
-          <div class="icon-actions">
+          ${admin ? `
+          <div class="icon-actions admin-only">
             <button class="icon-btn" type="button" title="Editar" onclick="openProductModal('${p.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
             <button class="icon-btn danger" type="button" title="Eliminar" onclick="deleteProduct('${p.id}')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
             </button>
-          </div>
+          </div>` : ''}
         </div>
 
-        <!-- Inventario Inicial -->
         <div class="inv-block">
           <div class="inv-block-head">
             <span class="inv-block-title">1. Inventario Inicial</span>
@@ -1414,7 +2671,6 @@ function renderInventory() {
           </div>
         </div>
 
-        <!-- Entradas -->
         <div class="inv-block entradas">
           <div class="inv-block-head">
             <span class="inv-block-title">2. Entradas del Mes</span>
@@ -1433,7 +2689,6 @@ function renderInventory() {
           </div>
         </div>
 
-        <!-- Inventario Final -->
         <div class="inv-block final">
           <div class="inv-block-head">
             <span class="inv-block-title">3. Inventario Final</span>
@@ -1451,17 +2706,18 @@ function renderInventory() {
           </div>
         </div>
 
-        <!-- Footer calculations -->
         <div class="card-footer">
           <div class="stat-pill ${c.isNegativeUsed ? 'warn' : 'used'}">
             <span>Utilizado en el mes</span>
-            <strong>${escapeHtml(usedBreakdown)} (${formatMoney(c.usedCost)})</strong>
+            <strong>${escapeHtml(usedDisplay)}</strong>
           </div>
+          ${showCosts ? `
           <div class="stat-pill cost">
             <span>Costo Inv. Final</span>
             <strong>${formatMoney(c.finCost)}</strong>
-          </div>
+          </div>` : ''}
           ${c.isNegativeUsed ? `<div class="warn-note">Revisa tus cantidades: el Inventario Final supera a Inicial + Entradas.</div>` : ''}
+          ${editedTxt ? `<div class="edited-meta"><span>${escapeHtml(editedTxt)}</span></div>` : ''}
         </div>
       </article>
     `;
@@ -1473,9 +2729,10 @@ function updateQty(id, field, rawValue) {
   if (!prod) return;
   const val = Math.max(0, parseFloat(rawValue) || 0);
   prod[field] = val;
-  saveState();
+  prod.updatedBy = currentUser ? currentUser.name : 'Usuario';
+  prod.updatedAt = Date.now();
+  updateProductFieldCloud(id, { [field]: val });
   renderKPIs();
-  // Update card footer cleanly by re-rendering card summary or list
   renderInventory();
 }
 
@@ -1491,21 +2748,23 @@ function setChartMode(mode) {
 
 function renderReport() {
   const t = getTotals();
+  const showCosts = canSeeCosts();
+
   document.getElementById('repFinalCost').textContent = formatMoney(t.finCost);
   document.getElementById('repUsedCost').textContent = formatMoney(t.usedCost);
   document.getElementById('repInitCost').textContent = formatMoney(t.iniCost);
   document.getElementById('repEntCost').textContent = formatMoney(t.entCost);
 
-  drawCategoryChart();
+  if (showCosts) drawCategoryChart();
 
   const items = state.products.map(p => ({ p, c: calcProduct(p) }))
-    .sort((a, b) => b.c.usedCost - a.c.usedCost);
+    .sort((a, b) => showCosts ? (b.c.usedCost - a.c.usedCost) : a.p.name.localeCompare(b.p.name, 'es'));
 
   document.getElementById('usedItemsCount').textContent = `${items.length} artículo${items.length === 1 ? '' : 's'}`;
   const listEl = document.getElementById('usedItemsList');
 
   if (!items.length) {
-    listEl.innerHTML = `<p style="color:var(--muted);text-align:center;margin:12px 0;">Sin productos registrados.</p>`;
+    listEl.innerHTML = `<p style="color:var(--muted);text-align:center;margin:12px 0;">Sin productos registrados en ${escapeHtml(state.branch)}.</p>`;
     return;
   }
 
@@ -1516,8 +2775,11 @@ function renderReport() {
         <small>${escapeHtml(p.category)} · Final: ${escapeHtml(formatQtyBreakdown(c.finOpenTotal, p))}</small>
       </div>
       <div class="used-right">
-        <strong style="${c.isNegativeUsed ? 'color:#DC2626;' : ''}">${formatMoney(c.usedCost)}</strong>
-        <small>${escapeHtml(formatQtyBreakdown(c.usedOpenTotal, p))}</small>
+        ${showCosts
+          ? `<strong style="${c.isNegativeUsed ? 'color:#DC2626;' : ''}">${formatMoney(c.usedCost)}</strong>
+             <small>${escapeHtml(formatQtyBreakdown(c.usedOpenTotal, p))}</small>`
+          : `<strong style="${c.isNegativeUsed ? 'color:#DC2626;' : ''}">${escapeHtml(formatQtyBreakdown(c.usedOpenTotal, p))}</strong>
+             <small>Utilizado</small>`}
       </div>
     </div>
   `).join('');
@@ -1525,6 +2787,7 @@ function renderReport() {
 
 function drawCategoryChart() {
   const canvas = document.getElementById('categoryChart');
+  if (!canvas || !canvas.parentElement) return;
   const map = {};
   state.products.forEach(p => {
     const c = calcProduct(p);
@@ -1573,12 +2836,10 @@ function drawCategoryChart() {
     ctx.textAlign = 'right';
     ctx.fillText(formatMoney(val), cssW - 2, y + 13);
 
-    // Track
     ctx.fillStyle = '#F3F4F6';
     roundRect(ctx, 2, y + 20, cssW - 4, 14, 7);
     ctx.fill();
 
-    // Bar
     ctx.fillStyle = color;
     roundRect(ctx, 2, y + 20, barW, 14, 7);
     ctx.fill();
@@ -1641,19 +2902,11 @@ function populateSelectWithOptions(selectId, customInputId, baseOptions, current
     `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`
   ).join('') + `<option value="__custom__">${escapeHtml(customLabel)}</option>`;
 
-  // Match case-insensitively to existing option if available
   let matched = list.find(o => o.toLowerCase() === valTrim.toLowerCase());
-  if (matched) {
-    sel.value = matched;
-    customInput.value = '';
-    customInput.classList.add('hidden');
-    customInput.required = false;
-  } else {
-    sel.value = list[0] || '__custom__';
-    customInput.value = '';
-    customInput.classList.add('hidden');
-    customInput.required = false;
-  }
+  sel.value = matched || list[0] || '__custom__';
+  customInput.value = '';
+  customInput.classList.add('hidden');
+  customInput.required = false;
 }
 
 function onSelectChange(selectId, customInputId, refreshPreview) {
@@ -1662,29 +2915,27 @@ function onSelectChange(selectId, customInputId, refreshPreview) {
   const isCustom = sel.value === '__custom__';
   customInput.classList.toggle('hidden', !isCustom);
   customInput.required = isCustom;
-  if (isCustom) {
-    setTimeout(() => customInput.focus(), 50);
-  } else {
-    customInput.value = '';
-  }
+  if (isCustom) setTimeout(() => customInput.focus(), 50);
+  else customInput.value = '';
   if (refreshPreview) updateCostPreview();
 }
 
 function getSelectOrCustomValue(selectId, customInputId, fallback) {
   const sel = document.getElementById(selectId);
   const customInput = document.getElementById(customInputId);
-  if (sel.value === '__custom__') {
-    return customInput.value.trim() || fallback;
-  }
+  if (sel.value === '__custom__') return customInput.value.trim() || fallback;
   return sel.value.trim() || fallback;
 }
 
 function openProductModal(id = null) {
+  if (!isAdmin()) {
+    showToast('Solo el Administrador puede editar el catálogo.');
+    return;
+  }
   const form = document.getElementById('productForm');
   form.reset();
   document.getElementById('prodId').value = id || '';
 
-  // Combine user's existing catalog categories with default categories
   const dynamicCats = Array.from(new Set([
     ...state.products.map(x => x.category),
     ...DEFAULT_CATEGORIES
@@ -1725,8 +2976,7 @@ function toggleOpenFields() {
   document.getElementById('openFieldsWrap').classList.toggle('hidden', !checked);
   document.getElementById('wrapModalIniAb').classList.toggle('hidden', !checked);
   document.getElementById('initModalGrid').classList.toggle('single', !checked);
-  const openCustom = document.getElementById('prodOpenUnitCustom');
-  if (!checked) openCustom.required = false;
+  if (!checked) document.getElementById('prodOpenUnitCustom').required = false;
   updateCostPreview();
 }
 
@@ -1745,6 +2995,7 @@ function updateCostPreview() {
 
 function saveProductForm(e) {
   e.preventDefault();
+  if (!isAdmin()) return;
   const id = document.getElementById('prodId').value;
   const hasOpen = document.getElementById('prodHasOpen').checked;
   const data = {
@@ -1754,35 +3005,41 @@ function saveProductForm(e) {
     completeUnit: getSelectOrCustomValue('prodCompleteUnitSelect', 'prodCompleteUnitCustom', 'Caja'),
     hasOpen,
     openUnit: hasOpen ? getSelectOrCustomValue('prodOpenUnitSelect', 'prodOpenUnitCustom', 'piezas') : '',
-    equiv: hasOpen ? Math.max(0.01, parseFloat(document.getElementById('prodEquiv').value) || 1) : 1
+    equiv: hasOpen ? Math.max(0.01, parseFloat(document.getElementById('prodEquiv').value) || 1) : 1,
+    updatedBy: currentUser ? currentUser.name : 'Admin',
+    updatedAt: Date.now()
   };
 
+  let savedProd;
   if (id) {
     const idx = state.products.findIndex(p => p.id === id);
     if (idx !== -1) {
-      state.products[idx] = normalizeProduct({ ...state.products[idx], ...data });
+      savedProd = normalizeProduct({ ...state.products[idx], ...data });
+      state.products[idx] = savedProd;
     }
     showToast('Producto actualizado');
   } else {
     const iniComp = Math.max(0, parseFloat(document.getElementById('prodIniComp').value) || 0);
     const iniAb = hasOpen ? Math.max(0, parseFloat(document.getElementById('prodIniAb').value) || 0) : 0;
-    state.products.unshift(normalizeProduct({
+    savedProd = normalizeProduct({
       id: uid(), ...data, iniComp, iniAb, entComp: 0, entAb: 0, finComp: 0, finAb: 0
-    }));
+    });
+    state.products.unshift(savedProd);
     showToast('Producto agregado');
   }
 
-  saveState();
+  if (savedProd) saveSingleProductToCloud(savedProd);
   closeModal('productModal');
   renderAll();
 }
 
 function deleteProduct(id) {
+  if (!isAdmin()) return;
   const p = state.products.find(x => x.id === id);
   if (!p) return;
-  if (!confirm(`¿Eliminar "${p.name}" del inventario?`)) return;
+  if (!confirm(`¿Eliminar "${p.name}" de ${state.branch}?`)) return;
   state.products = state.products.filter(x => x.id !== id);
-  saveState();
+  deleteSingleProductFromCloud(id);
   renderAll();
   showToast('Producto eliminado');
 }
@@ -1812,7 +3069,9 @@ function submitQuickEntry(e) {
   const addA = p.hasOpen ? Math.max(0, parseFloat(document.getElementById('entryAddAb').value) || 0) : 0;
   p.entComp = Math.round((p.entComp + addC) * 100) / 100;
   p.entAb = Math.round((p.entAb + addA) * 100) / 100;
-  saveState();
+  p.updatedBy = currentUser ? currentUser.name : 'Usuario';
+  p.updatedAt = Date.now();
+  updateProductFieldCloud(p.id, { entComp: p.entComp, entAb: p.entAb });
   closeModal('entryModal');
   renderAll();
   showToast('Entrada sumada correctamente');
@@ -2154,17 +3413,25 @@ async function triggerDownload(blob, filename) {
 
 function exportToExcel() {
   if (!state.products.length) {
-    showToast('Agrega al menos un producto antes de exportar');
+    showToast('No hay productos para exportar en esta sucursal');
     return;
   }
 
-  const headers1 = [
-    'Producto', 'Categoría', 'Unidad Completa', 'Unidad Abierta', 'Equivalencia',
-    'Costo Unitario ($)', 'Inv. Inicial (Comp)', 'Inv. Inicial (Abierto)',
-    'Entradas (Comp)', 'Entradas (Abierto)', 'Inv. Final (Comp)', 'Inv. Final (Abierto)',
-    'Utilizado Mes (Desglose)', 'Utilizado (Unid. Completas)',
-    'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)'
-  ];
+  const showCosts = canSeeCosts();
+  const headers1 = showCosts
+    ? [
+        'Producto', 'Categoría', 'Unidad Completa', 'Unidad Abierta', 'Equivalencia',
+        'Costo Unitario ($)', 'Inv. Inicial (Comp)', 'Inv. Inicial (Abierto)',
+        'Entradas (Comp)', 'Entradas (Abierto)', 'Inv. Final (Comp)', 'Inv. Final (Abierto)',
+        'Utilizado Mes (Desglose)', 'Utilizado (Unid. Completas)',
+        'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)', 'Última Edición'
+      ]
+    : [
+        'Producto', 'Categoría', 'Unidad Completa', 'Unidad Abierta', 'Equivalencia',
+        'Inv. Inicial (Comp)', 'Inv. Inicial (Abierto)',
+        'Entradas (Comp)', 'Entradas (Abierto)', 'Inv. Final (Comp)', 'Inv. Final (Abierto)',
+        'Utilizado Mes (Desglose)', 'Utilizado (Unid. Completas)', 'Última Edición'
+      ];
 
   const rows1 = [headers1];
   const catSummary = {};
@@ -2176,14 +3443,24 @@ function exportToExcel() {
     sumEnt += c.entCost;
     sumFin += c.finCost;
     sumUsed += c.usedCost;
+    const edited = p.updatedBy ? `${p.updatedBy}${p.updatedAt ? ' ' + fmtTimeShort(p.updatedAt) : ''}` : '';
 
-    rows1.push([
-      p.name, p.category, p.completeUnit, p.hasOpen ? p.openUnit : '-', p.hasOpen ? p.equiv : 1,
-      Number(p.cost.toFixed(2)), p.iniComp, p.hasOpen ? p.iniAb : 0,
-      p.entComp, p.hasOpen ? p.entAb : 0, p.finComp, p.hasOpen ? p.finAb : 0,
-      formatQtyBreakdown(c.usedOpenTotal, p), Number(c.usedEquiv.toFixed(3)),
-      Number(c.finCost.toFixed(2)), Number(c.usedCost.toFixed(2))
-    ]);
+    if (showCosts) {
+      rows1.push([
+        p.name, p.category, p.completeUnit, p.hasOpen ? p.openUnit : '-', p.hasOpen ? p.equiv : 1,
+        Number(p.cost.toFixed(2)), p.iniComp, p.hasOpen ? p.iniAb : 0,
+        p.entComp, p.hasOpen ? p.entAb : 0, p.finComp, p.hasOpen ? p.finAb : 0,
+        formatQtyBreakdown(c.usedOpenTotal, p), Number(c.usedEquiv.toFixed(3)),
+        Number(c.finCost.toFixed(2)), Number(c.usedCost.toFixed(2)), edited
+      ]);
+    } else {
+      rows1.push([
+        p.name, p.category, p.completeUnit, p.hasOpen ? p.openUnit : '-', p.hasOpen ? p.equiv : 1,
+        p.iniComp, p.hasOpen ? p.iniAb : 0,
+        p.entComp, p.hasOpen ? p.entAb : 0, p.finComp, p.hasOpen ? p.finAb : 0,
+        formatQtyBreakdown(c.usedOpenTotal, p), Number(c.usedEquiv.toFixed(3)), edited
+      ]);
+    }
 
     if (!catSummary[p.category]) {
       catSummary[p.category] = { count: 0, ini: 0, ent: 0, fin: 0, used: 0 };
@@ -2195,49 +3472,52 @@ function exportToExcel() {
     catSummary[p.category].used += c.usedCost;
   });
 
-  rows1.push([
-    'TOTALES', '', '', '', '', '', '', '', '', '', '', '', '', '',
-    Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2))
-  ]);
-
-  const rows2 = [[
-    'Categoría', 'Artículos', 'Costo Inv. Inicial ($)', 'Costo Entradas ($)',
-    'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)'
-  ]];
-
-  Object.entries(catSummary).sort((a,b) => b[1].fin - a[1].fin).forEach(([cat, d]) => {
-    rows2.push([
-      cat, d.count,
-      Number(d.ini.toFixed(2)), Number(d.ent.toFixed(2)),
-      Number(d.fin.toFixed(2)), Number(d.used.toFixed(2))
+  if (showCosts) {
+    rows1.push([
+      'TOTALES', '', '', '', '', '', '', '', '', '', '', '', '', '',
+      Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2)), ''
     ]);
-  });
+  }
 
-  rows2.push([
-    'TOTAL GENERAL', state.products.length,
-    Number(sumIni.toFixed(2)), Number(sumEnt.toFixed(2)),
-    Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2))
-  ]);
+  const sheets = [{
+    name: 'Inventario_Mensual',
+    rows: rows1,
+    widths: showCosts
+      ? [24, 18, 16, 15, 13, 17, 17, 18, 15, 16, 16, 17, 24, 22, 18, 20, 20]
+      : [24, 18, 16, 15, 13, 17, 18, 15, 16, 16, 17, 24, 22, 20],
+    currencyCols: showCosts ? [5, 14, 15] : [],
+    totalLastRow: showCosts
+  }];
 
-  const blob = buildNativeXlsx([
-    {
-      name: 'Inventario_Mensual',
-      rows: rows1,
-      widths: [24, 15, 16, 15, 13, 17, 17, 18, 15, 16, 16, 17, 24, 22, 18, 20],
-      currencyCols: [5, 14, 15],
-      totalLastRow: true
-    },
-    {
+  if (showCosts) {
+    const rows2 = [[
+      'Categoría', 'Artículos', 'Costo Inv. Inicial ($)', 'Costo Entradas ($)',
+      'Costo Inv. Final ($)', 'Costo Utilizado Mes ($)'
+    ]];
+    Object.entries(catSummary).sort((a,b) => b[1].fin - a[1].fin).forEach(([cat, d]) => {
+      rows2.push([
+        cat, d.count,
+        Number(d.ini.toFixed(2)), Number(d.ent.toFixed(2)),
+        Number(d.fin.toFixed(2)), Number(d.used.toFixed(2))
+      ]);
+    });
+    rows2.push([
+      'TOTAL GENERAL', state.products.length,
+      Number(sumIni.toFixed(2)), Number(sumEnt.toFixed(2)),
+      Number(sumFin.toFixed(2)), Number(sumUsed.toFixed(2))
+    ]);
+    sheets.push({
       name: 'Resumen_Categorias',
       rows: rows2,
-      widths: [20, 12, 22, 20, 20, 22],
+      widths: [22, 12, 22, 20, 20, 22],
       currencyCols: [2, 3, 4, 5],
       totalLastRow: true
-    }
-  ]);
+    });
+  }
 
-  const branchSlug = state.branch ? '_' + state.branch.replace(/[^a-zA-Z0-9]+/g, '_') : '';
-  const filename = `Inventario_Hamburguesas_Tancitaro${branchSlug}_${state.month}.xlsx`;
+  const blob = buildNativeXlsx(sheets);
+  const bSlug = state.branch ? '_' + state.branch.replace(/[^a-zA-Z0-9]+/g, '_') : '';
+  const filename = `Inventario_Hamburguesas_Tancitaro${bSlug}_${state.month}.xlsx`;
   triggerDownload(blob, filename).then((ok) => {
     if (ok && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
       showToast('Excel descargado: ' + filename);
@@ -2269,9 +3549,10 @@ function downloadTemplate() {
 }
 
 /* =========================================================
-   IMPORT EXCEL / CSV
+   IMPORT EXCEL / CSV (SOLO ADMIN)
    ========================================================= */
 async function handleImportFile(event) {
+  if (!isAdmin()) return;
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
@@ -2289,7 +3570,7 @@ async function handleImportFile(event) {
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
       rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
     } else {
-      showToast('Para importar .xlsx sin internet, guarda tu archivo como .csv o conéctate una vez.');
+      showToast('Para importar .xlsx sin internet, guarda tu archivo como .csv.');
       return;
     }
 
@@ -2318,13 +3599,11 @@ async function handleImportFile(event) {
       const equivVal = parseFloat(String(get('Equivalencia', 'Piezas por caja', 'Contenido') || '').replace(/[^0-9.\-]/g, '')) || 1;
       const hasOpen = Boolean(openUnit && openUnit !== '-') || equivVal > 1;
       const cost = parseFloat(String(get('Costo Unitario', 'Costo Unitario ($)', 'Costo', 'Precio') || '0').replace(/[^0-9.\-]/g, '')) || 0;
-
       const num = (...keys) => Math.max(0, parseFloat(String(get(...keys) || '0').replace(/[^0-9.\-]/g, '')) || 0);
 
       imported.push(normalizeProduct({
         id: uid(),
-        name, category, completeUnit,
-        hasOpen,
+        name, category, completeUnit, hasOpen,
         openUnit: hasOpen ? (openUnit && openUnit !== '-' ? openUnit : 'piezas') : '',
         equiv: hasOpen ? Math.max(0.01, equivVal) : 1,
         cost,
@@ -2333,7 +3612,9 @@ async function handleImportFile(event) {
         entComp: num('Entradas Completo', 'Entradas (Comp)', 'Entradas'),
         entAb: num('Entradas Abierto', 'Entradas (Abierto)'),
         finComp: num('Final Completo', 'Inv. Final (Comp)', 'Final', 'Inventario Final'),
-        finAb: num('Final Abierto', 'Inv. Final (Abierto)')
+        finAb: num('Final Abierto', 'Inv. Final (Abierto)'),
+        updatedBy: currentUser ? currentUser.name : 'Admin',
+        updatedAt: Date.now()
       }));
     });
 
@@ -2343,13 +3624,14 @@ async function handleImportFile(event) {
     }
 
     const replace = confirm(
-      `Se leyeron ${imported.length} productos.\n\nPulsa ACEPTAR para REEMPLAZAR tu catálogo actual, o CANCELAR para AGREGARLOS a los que ya tienes.`
+      `Se leyeron ${imported.length} productos para ${state.branch}.\n\nACEPTAR: REEMPLAZAR el catálogo actual de ${state.branch}.\nCANCELAR: AGREGARLOS a los existentes.`
     );
-    state.products = replace ? imported : [...imported, ...state.products];
-    saveState();
+    const finalList = replace ? imported : [...imported, ...state.products];
+    state.products = finalList;
+    await replaceBranchInCloud(state.branch, state.month, finalList);
     renderAll();
     switchTab('inventario');
-    showToast(`${imported.length} productos importados con éxito`);
+    showToast(`${imported.length} productos importados en ${state.branch}`);
   } catch (err) {
     console.error(err);
     showToast('Error al leer el archivo. Verifica el formato.');
@@ -2390,24 +3672,26 @@ function parseCsvToObjects(text) {
    ========================================================= */
 function copyWhatsAppSummary() {
   const t = getTotals();
-  const branchTxt = state.branch ? ` - ${state.branch}` : '';
+  const showCosts = canSeeCosts();
   const topUsed = state.products
     .map(p => ({ p, c: calcProduct(p) }))
     .filter(x => x.c.usedOpenTotal > 0)
-    .sort((a, b) => b.c.usedCost - a.c.usedCost)
-    .slice(0, 12);
+    .sort((a, b) => showCosts ? (b.c.usedCost - a.c.usedCost) : a.p.name.localeCompare(b.p.name, 'es'))
+    .slice(0, 15);
 
-  let msg = `*INVENTARIOS HAMBURGUESAS TANCÍTARO${branchTxt}*\n`;
+  let msg = `*INVENTARIOS HAMBURGUESAS TANCÍTARO - ${state.branch}*\n`;
   msg += `Periodo: ${state.month}\n`;
   msg += `------------------------\n`;
-  msg += `*Costo Inv. Final:* ${formatMoney(t.finCost)}\n`;
-  msg += `*Utilizado en el mes:* ${formatMoney(t.usedCost)}\n`;
-  msg += `Inv. Inicial: ${formatMoney(t.iniCost)}\n`;
-  msg += `Entradas: ${formatMoney(t.entCost)}\n`;
+  if (showCosts) {
+    msg += `*Costo Inv. Final:* ${formatMoney(t.finCost)}\n`;
+    msg += `*Utilizado en el mes:* ${formatMoney(t.usedCost)}\n`;
+    msg += `Inv. Inicial: ${formatMoney(t.iniCost)}\n`;
+    msg += `Entradas: ${formatMoney(t.entCost)}\n`;
+  }
   if (topUsed.length) {
     msg += `\n*Productos utilizados:*\n`;
     topUsed.forEach(({ p, c }) => {
-      msg += `• ${p.name}: ${formatQtyBreakdown(c.usedOpenTotal, p)} (${formatMoney(c.usedCost)})\n`;
+      msg += `• ${p.name}: ${formatQtyBreakdown(c.usedOpenTotal, p)}${showCosts ? ` (${formatMoney(c.usedCost)})` : ''}\n`;
     });
   }
 
@@ -2421,7 +3705,7 @@ function copyWhatsAppSummary() {
 
   if (isNative && plugins.Share) {
     plugins.Share.share({
-      title: 'Resumen de Inventario - Hamburguesas Tancítaro',
+      title: `Resumen Inventario ${state.branch}`,
       text: msg,
       dialogTitle: 'Enviar resumen por WhatsApp'
     }).catch(() => showToast('Resumen copiado para WhatsApp'));
@@ -2441,49 +3725,52 @@ function copyWhatsAppSummary() {
   }
 }
 
-function closeMonthAndRollover() {
+async function closeMonthAndRollover() {
+  if (!isAdmin()) return;
   if (!state.products.length) {
     showToast('No hay productos para cerrar el mes');
     return;
   }
   const ok = confirm(
-    '¿Cerrar el mes actual?\n\n• Tu Inventario Final pasará a ser el Inventario Inicial del siguiente mes.\n• Entradas e Inventario Final se pondrán en 0.\n• Recomendación: descarga tu Excel antes de cerrar.'
+    `¿Cerrar el mes ${state.month} en ${state.branch}?\n\n• El Inventario Final actual pasará a ser el Inventario Inicial del siguiente mes.\n• El mes ${state.month} se conserva intacto en el historial.\n• Entradas y Final del nuevo mes iniciarán en 0.`
   );
   if (!ok) return;
 
-  state.products.forEach(p => {
-    p.iniComp = p.finComp;
-    p.iniAb = p.hasOpen ? p.finAb : 0;
-    p.entComp = 0;
-    p.entAb = 0;
-    p.finComp = 0;
-    p.finAb = 0;
-  });
-
   const [y, m] = state.month.split('-').map(Number);
-  const nextDate = new Date(y, m, 1); // m is 1-based, so Date(y, m, 1) is next month
-  state.month = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
-  saveState();
+  const nextDate = new Date(y, m, 1);
+  const nextMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+
+  const rolled = state.products.map(p => normalizeProduct({
+    ...p,
+    iniComp: p.finComp,
+    iniAb: p.hasOpen ? p.finAb : 0,
+    entComp: 0,
+    entAb: 0,
+    finComp: 0,
+    finAb: 0,
+    updatedBy: currentUser ? currentUser.name : 'Admin',
+    updatedAt: Date.now()
+  }));
+
+  state.month = nextMonth;
+  state.products = rolled;
+  saveSessionLocal();
+  await replaceBranchInCloud(state.branch, nextMonth, rolled);
+  if (fbConnected) attachBranchListener();
   renderAll();
   switchTab('inventario');
-  showToast('Nuevo mes iniciado: ' + state.month);
-}
-
-function saveSettings() {
-  state.month = document.getElementById('cfgMonth').value || getCurrentMonth();
-  state.branch = document.getElementById('cfgBranch').value.trim();
-  saveState();
-  applyBranding();
+  showToast(`Nuevo mes iniciado en ${state.branch}: ${nextMonth}`);
 }
 
 function handleLogoUpload(event) {
+  if (!isAdmin()) return;
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    state.customLogo = reader.result;
-    saveState();
+    appConfig.customLogo = reader.result;
+    saveConfigToCloud();
     applyBranding();
     showToast('Logo actualizado');
   };
@@ -2491,15 +3778,23 @@ function handleLogoUpload(event) {
 }
 
 function resetOfficialLogo() {
-  state.customLogo = '';
-  saveState();
+  if (!isAdmin()) return;
+  appConfig.customLogo = '';
+  saveConfigToCloud();
   applyBranding();
   showToast('Logo oficial restaurado');
 }
 
 function exportBackupJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  triggerDownload(blob, `Respaldo_Tancitaro_Inv_${state.month}.json`).then((ok) => {
+  const payload = {
+    branch: state.branch,
+    month: state.month,
+    products: state.products,
+    config: appConfig
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const bSlug = state.branch.replace(/[^a-zA-Z0-9]+/g, '_');
+  triggerDownload(blob, `Respaldo_Tancitaro_${bSlug}_${state.month}.json`).then((ok) => {
     if (ok && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
       showToast('Respaldo descargado');
     }
@@ -2507,50 +3802,52 @@ function exportBackupJson() {
 }
 
 async function importBackupJson(event) {
+  if (!isAdmin()) return;
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
   try {
     const parsed = JSON.parse(await file.text());
     if (!Array.isArray(parsed.products)) throw new Error('Formato inválido');
-    state.month = parsed.month || state.month;
-    state.branch = parsed.branch || '';
-    state.customLogo = parsed.customLogo || '';
-    state.products = parsed.products.map(normalizeProduct);
-    saveState();
+    const restored = parsed.products.map(normalizeProduct);
+    state.products = restored;
+    await replaceBranchInCloud(state.branch, state.month, restored);
     renderAll();
-    showToast('Respaldo restaurado correctamente');
+    showToast(`Respaldo restaurado en ${state.branch}`);
   } catch (e) {
     showToast('Archivo de respaldo no válido');
   }
 }
 
-function loadSampleData() {
-  if (!confirm('¿Cargar los 6 productos de ejemplo de hamburguesería? (Se reemplazarán los datos actuales)')) return;
-  state.products = defaultSamples();
-  saveState();
+async function loadSampleData() {
+  if (!isAdmin()) return;
+  if (!confirm(`¿Cargar los 6 productos de ejemplo en ${state.branch}? (Reemplazará los datos actuales de esta sucursal)`)) return;
+  const samples = defaultSamples();
+  state.products = samples;
+  await replaceBranchInCloud(state.branch, state.month, samples);
   renderAll();
   switchTab('inventario');
   showToast('Productos de ejemplo cargados');
 }
 
-function clearAllProducts() {
-  if (!confirm('¿Borrar todos los productos del catálogo? Esta acción no se puede deshacer.')) return;
+async function clearAllProducts() {
+  if (!isAdmin()) return;
+  if (!confirm(`¿Vaciar todos los productos de ${state.branch} (${state.month})? Esta acción no se puede deshacer.`)) return;
   state.products = [];
-  saveState();
+  await replaceBranchInCloud(state.branch, state.month, []);
   renderAll();
-  showToast('Catálogo vaciado');
+  showToast(`Catálogo de ${state.branch} vaciado`);
 }
 
 /* =========================================================
-   NAVIGATION, UTILS & PWA REGISTRATION
+   NAVIGATION, UTILS & APP INIT
    ========================================================= */
 function switchTab(tab) {
   ['inventario', 'reporte', 'gestion'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('nav-' + t).classList.toggle('active', t === tab);
   });
-  document.getElementById('fabAdd').classList.toggle('hidden', tab !== 'inventario');
+  document.getElementById('fabAdd').classList.toggle('hidden', tab !== 'inventario' || !isAdmin());
   if (tab === 'reporte') renderReport();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -2571,7 +3868,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 // Close modals when tapping backdrop
@@ -2579,26 +3876,30 @@ document.querySelectorAll('.modal-backdrop').forEach(m => {
   m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
 });
 
-// PWA Install Prompt
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  document.getElementById('installPanel').classList.remove('hidden');
+window.addEventListener('online', () => {
+  if (fbConnected) setSyncStatus('online', 'En línea');
+});
+window.addEventListener('offline', () => {
+  if (fbConnected) setSyncStatus('offline', 'Sin señal');
 });
 
-document.getElementById('installPwaBtn').addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  document.getElementById('installPanel').classList.add('hidden');
+// Boot application after deferred scripts (Firebase / XLSX) load
+window.addEventListener('DOMContentLoaded', () => {
+  loadInitialLocalData();
+  renderLoginUsers();
+  applyBranding();
+
+  // Wait briefly if Firebase deferred scripts are still finishing
+  setTimeout(() => {
+    initFirebaseIfConfigured();
+    if (currentUser) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      renderAll();
+    } else {
+      showLoginScreen();
+    }
+  }, 120);
 });
-
-// Modo nativo Android APK (archivos 100% locales sin Service Worker)
-
-// Init App
-loadState();
-renderAll();
 </script>
 </body>
 </html>

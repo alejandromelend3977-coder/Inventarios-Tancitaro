@@ -712,7 +712,7 @@
       position: fixed;
       inset: 0;
       background: rgba(17, 24, 39, 0.56);
-      z-index: 80;
+      z-index: 250;
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -779,7 +779,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s;
-      z-index: 100;
+      z-index: 300;
       max-width: 90vw;
       text-align: center;
       box-shadow: 0 6px 20px rgba(0,0,0,0.22);
@@ -925,7 +925,7 @@
     }
 
     .pin-input {
-      letter-spacing: 10px;
+      letter-spacing: 6px;
       text-align: center;
       font-size: 24px !important;
       font-weight: 800 !important;
@@ -1060,7 +1060,7 @@
       <form onsubmit="handleLoginSubmit(event)">
         <div class="form-group">
           <label for="loginUserSelect">Usuario</label>
-          <select id="loginUserSelect" required></select>
+          <select id="loginUserSelect" required><option value="u_admin">Admin (Admin)</option><option value="u_capt">Capturista (Capturista · Madrazo)</option></select>
         </div>
         <div class="form-group">
           <label for="loginPinInput">PIN (4 dígitos)</label>
@@ -1946,7 +1946,6 @@ function attachBranchListener() {
     saveBranchLocal(targetBranch, targetMonth, list);
     renderAll();
 
-    const fromCache = snapshot.metadata && snapshot.metadata.fromCache;
     setSyncStatus(fromCache && !navigator.onLine ? 'offline' : 'online', fromCache && !navigator.onLine ? 'Sin señal' : 'En línea');
   }, (err) => {
     console.error('Firestore items listener error:', err);
@@ -3929,8 +3928,8 @@ function bootFirebaseWithRetry(attempt = 0) {
   }
 }
 
-// Boot application after deferred scripts (Firebase / XLSX) load
-window.addEventListener('DOMContentLoaded', () => {
+// Boot application cleanly on both Web and Android Capacitor WebView
+function bootApp() {
   loadInitialLocalData();
   renderLoginUsers();
   applyBranding();
@@ -3943,7 +3942,13 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   bootFirebaseWithRetry(0);
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
 </script>
 </body>
 </html>

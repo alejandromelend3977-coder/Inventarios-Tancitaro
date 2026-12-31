@@ -4885,11 +4885,26 @@ function resetDefaultCedisCatalog() {
 }
 
 /* =========================================================
-   GENERADOR EXCEL FORMATO EXACTO MAÑOS (3 COLUMNAS + FÓRMULAS)
+   GENERADOR EXCEL PEDIDO A CEDIS (SIN COSTOS: SOLO PRODUCTO Y PEDIDO)
    ========================================================= */
+function formatDateDMYDash(iso) {
+  if (!iso || !iso.includes('-')) return String(iso || '').replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const [y, m, d] = iso.split('-');
+  return `${d}-${m}-${y}`;
+}
+
+function formatBranchForFilename(name) {
+  const clean = String(name || 'Sucursal')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+  return clean || 'Sucursal';
+}
+
 function buildCedisXlsxBlob() {
   const dateStr = formatDateDMY(cedisOrder.date || getTodayIsoDate());
-  const branchName = state.branch || 'Sucursal';
+  const branchName = (state.branch || 'Sucursal').trim();
 
   const b1Top = cedisCatalog.items.filter(i => i.excelGroup === 'B1_TOP');
   const b1Ref = cedisCatalog.items.filter(i => i.excelGroup === 'B1_REFRIG');
@@ -4901,9 +4916,9 @@ function buildCedisXlsxBlob() {
 
   const col1Rows = [
     ...b1Top.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'REFRIGERADOS', style: 8 },
+    { type: 'section', title: 'REFRIGERADOS', style: 7 },
     ...b1Ref.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'DESECHABLE', style: 9 },
+    { type: 'section', title: 'DESECHABLE', style: 8 },
     ...b1Des.map(item => ({ type: 'item', item }))
   ];
 
@@ -4911,76 +4926,49 @@ function buildCedisXlsxBlob() {
 
   const col3Rows = [
     ...b3Limp.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'PAPELERIA', style: 10 },
+    { type: 'section', title: 'PAPELERIA', style: 9 },
     ...b3Papel.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'INGR. MICHELADAS', style: 11 },
+    { type: 'section', title: 'INGR. MICHELADAS', style: 10 },
     ...b3Miche.map(item => ({ type: 'item', item }))
   ];
 
-  const sumRow1 = 5 + col1Rows.length;
-  const sumRow2 = 5 + col2Rows.length;
-  const sumRow3 = 5 + col3Rows.length;
-  const maxRow = Math.max(sumRow1, sumRow2, sumRow3);
-
-  let sum1 = 0, sum2 = 0, sum3 = 0;
-  col1Rows.forEach(r => { if (r.type === 'item') sum1 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
-  col2Rows.forEach(r => { if (r.type === 'item') sum2 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
-  col3Rows.forEach(r => { if (r.type === 'item') sum3 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
-  const grandTotal = Math.round((sum1 + sum2 + sum3) * 100) / 100;
-  sum1 = Math.round(sum1 * 100) / 100;
-  sum2 = Math.round(sum2 * 100) / 100;
-  sum3 = Math.round(sum3 * 100) / 100;
+  const maxRow = 4 + Math.max(col1Rows.length, col2Rows.length, col3Rows.length);
 
   const cellStr = (ref, txt, s) => `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(txt)}</t></is></c>`;
   const cellNum = (ref, val, s) => `<c r="${ref}" s="${s}"><v>${val}</v></c>`;
   const cellFormula = (ref, formula, cachedVal, s) => `<c r="${ref}" s="${s}"><f>${xmlEsc(formula)}</f><v>${cachedVal}</v></c>`;
 
+  // Hoja 1 (MAÑOS): Solo Producto y Pedido en 3 bloques (sin columnas ni filas de costos)
   let sheet1RowsXml = '';
   sheet1RowsXml += `<row r="1" ht="20" customHeight="1">`
     + cellStr('A1', 'FECHA:', 1)
     + cellStr('B1', dateStr, 1)
-    + cellStr('E1', 'SUCURSAL:', 1)
-    + cellStr('G1', branchName, 1)
+    + cellStr('D1', 'SUCURSAL:', 1)
+    + cellStr('E1', branchName, 1)
     + `</row>`;
 
   sheet1RowsXml += `<row r="3" ht="22" customHeight="1">`
-    + cellStr('A3', 'Producto', 5)
-    + cellStr('B3', 'Pedido', 5)
-    + cellStr('C3', 'Precio ', 5)
-    + cellStr('D3', 'Producto', 5)
-    + cellStr('E3', 'Pedido', 5)
-    + cellStr('F3', 'Precio ', 5)
-    + cellStr('G3', 'Producto', 6)
-    + cellStr('H3', 'Pedido', 7)
-    + cellStr('I3', 'Precio ', 7)
-    + cellStr('J3', 'Total ', 1)
-    + cellFormula('K3', `C${sumRow1}+F${sumRow2}+I${sumRow3}`, grandTotal, 12)
+    + cellStr('A3', 'Producto', 4)
+    + cellStr('B3', 'Pedido', 4)
+    + cellStr('C3', 'Producto', 4)
+    + cellStr('D3', 'Pedido', 4)
+    + cellStr('E3', 'Producto', 5)
+    + cellStr('F3', 'Pedido', 6)
     + `</row>`;
 
-  const emitBlockCells = (entry, rNum, colP, colQ, colC, sumRow, sumVal) => {
-    if (rNum === sumRow) {
-      return cellFormula(`${colC}${rNum}`, `SUM(${colC}5:${colC}${rNum - 1})`, sumVal, 12);
-    }
+  const emitBlockCells = (entry, rNum, colP, colQ) => {
     if (!entry) return '';
     if (entry.type === 'section') {
       return cellStr(`${colP}${rNum}`, entry.title, entry.style)
-        + cellStr(`${colQ}${rNum}`, '', entry.style)
-        + cellStr(`${colC}${rNum}`, '', entry.style);
+        + cellStr(`${colQ}${rNum}`, '', entry.style);
     }
     const it = entry.item;
     const qty = Math.max(0, Number(cedisOrder.quantities[it.id]) || 0);
-    const price = Math.max(0, Number(it.price) || 0);
     let out = cellStr(`${colP}${rNum}`, it.name, 2);
     if (qty > 0) {
       out += cellNum(`${colQ}${rNum}`, qty, 3);
     } else {
       out += cellStr(`${colQ}${rNum}`, '', 3);
-    }
-    if (price > 0) {
-      const sub = Math.round(price * qty * 100) / 100;
-      out += cellFormula(`${colC}${rNum}`, `${price}*${colQ}${rNum}`, sub, 4);
-    } else {
-      out += cellStr(`${colC}${rNum}`, '', 4);
     }
     return out;
   };
@@ -4988,9 +4976,9 @@ function buildCedisXlsxBlob() {
   for (let r = 5; r <= maxRow; r++) {
     const idx = r - 5;
     let cells = '';
-    cells += emitBlockCells(col1Rows[idx], r, 'A', 'B', 'C', sumRow1, sum1);
-    cells += emitBlockCells(col2Rows[idx], r, 'D', 'E', 'F', sumRow2, sum2);
-    cells += emitBlockCells(col3Rows[idx], r, 'G', 'H', 'I', sumRow3, sum3);
+    cells += emitBlockCells(col1Rows[idx], r, 'A', 'B');
+    cells += emitBlockCells(col2Rows[idx], r, 'C', 'D');
+    cells += emitBlockCells(col3Rows[idx], r, 'E', 'F');
     if (cells) {
       sheet1RowsXml += `<row r="${r}">${cells}</row>`;
     }
@@ -5000,76 +4988,58 @@ function buildCedisXlsxBlob() {
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <cols>
     <col min="1" max="1" width="27" customWidth="1"/>
-    <col min="2" max="2" width="10" customWidth="1"/>
-    <col min="3" max="3" width="12" customWidth="1"/>
-    <col min="4" max="4" width="25" customWidth="1"/>
-    <col min="5" max="5" width="10" customWidth="1"/>
+    <col min="2" max="2" width="12" customWidth="1"/>
+    <col min="3" max="3" width="25" customWidth="1"/>
+    <col min="4" max="4" width="12" customWidth="1"/>
+    <col min="5" max="5" width="24" customWidth="1"/>
     <col min="6" max="6" width="12" customWidth="1"/>
-    <col min="7" max="7" width="24" customWidth="1"/>
-    <col min="8" max="8" width="10" customWidth="1"/>
-    <col min="9" max="9" width="12" customWidth="1"/>
-    <col min="10" max="10" width="9" customWidth="1"/>
-    <col min="11" max="11" width="15" customWidth="1"/>
   </cols>
   <sheetData>${sheet1RowsXml}</sheetData>
 </worksheet>`;
 
+  // Hoja 2 (Solo_Pedido): Únicamente artículos pedidos (sin columnas ni filas de costos)
   let sheet2RowsXml = `<row r="1" ht="22" customHeight="1">`
     + cellStr('A1', `PEDIDO CEDIS - ${branchName.toUpperCase()}`, 1)
-    + cellStr('D1', 'FECHA:', 1)
-    + cellStr('E1', dateStr, 1)
+    + cellStr('B1', `FECHA: ${dateStr}`, 1)
     + `</row>`;
   sheet2RowsXml += `<row r="3" ht="22" customHeight="1">`
-    + cellStr('A3', 'Sección', 5)
-    + cellStr('B3', 'Producto', 5)
-    + cellStr('C3', 'Pedido', 5)
-    + cellStr('D3', 'Precio Unit. ($)', 5)
-    + cellStr('E3', 'Subtotal ($)', 5)
+    + cellStr('A3', 'Sección', 4)
+    + cellStr('B3', 'Producto', 4)
+    + cellStr('C3', 'Pedido', 4)
     + `</row>`;
 
   let r2 = 4;
   cedisCatalog.items.forEach(it => {
     const qty = Math.max(0, Number(cedisOrder.quantities[it.id]) || 0);
     if (qty <= 0) return;
-    const price = Math.max(0, Number(it.price) || 0);
-    const sub = Math.round(qty * price * 100) / 100;
     sheet2RowsXml += `<row r="${r2}">`
       + cellStr(`A${r2}`, it.section, 2)
       + cellStr(`B${r2}`, it.name, 2)
       + cellNum(`C${r2}`, qty, 3)
-      + cellNum(`D${r2}`, price, 4)
-      + cellFormula(`E${r2}`, `C${r2}*D${r2}`, sub, 4)
       + `</row>`;
     r2++;
   });
 
   if (r2 > 4) {
     sheet2RowsXml += `<row r="${r2}">`
-      + cellStr(`A${r2}`, 'TOTAL PEDIDO', 12)
-      + cellStr(`B${r2}`, '', 12)
-      + cellFormula(`C${r2}`, `SUM(C4:C${r2 - 1})`, getCedisSummaryStats().totalUnits, 1)
-      + cellStr(`D${r2}`, '', 12)
-      + cellFormula(`E${r2}`, `SUM(E4:E${r2 - 1})`, grandTotal, 12)
+      + cellStr(`A${r2}`, 'TOTAL UNIDADES', 11)
+      + cellStr(`B${r2}`, '', 11)
+      + cellFormula(`C${r2}`, `SUM(C4:C${r2 - 1})`, getCedisSummaryStats().totalUnits, 11)
       + `</row>`;
   }
 
   const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <cols>
-    <col min="1" max="1" width="22" customWidth="1"/>
+    <col min="1" max="1" width="24" customWidth="1"/>
     <col min="2" max="2" width="28" customWidth="1"/>
-    <col min="3" max="3" width="12" customWidth="1"/>
-    <col min="4" max="4" width="16" customWidth="1"/>
-    <col min="5" max="5" width="16" customWidth="1"/>
+    <col min="3" max="3" width="14" customWidth="1"/>
   </cols>
   <sheetData>${sheet2RowsXml}</sheetData>
 </worksheet>`;
 
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <numFmts count="1">
-    <numFmt numFmtId="164" formatCode="$#,##0.00"/>
-  </numFmts>
   <fonts count="4">
     <font><sz val="11"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FF111827"/><name val="Calibri"/></font>
@@ -5098,12 +5068,11 @@ function buildCedisXlsxBlob() {
     </border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="13">
+  <cellXfs count="12">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
     <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
     <xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
-    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
     <xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
     <xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
@@ -5111,7 +5080,7 @@ function buildCedisXlsxBlob() {
     <xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
     <xf numFmtId="0" fontId="1" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
     <xf numFmtId="0" fontId="2" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
-    <xf numFmtId="164" fontId="1" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+    <xf numFmtId="0" fontId="1" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
   </cellXfs>
 </styleSheet>`;
 
@@ -5165,11 +5134,11 @@ async function sendCedisOrderExcel() {
   }
 
   const blob = buildCedisXlsxBlob();
-  const branchClean = (state.branch || 'SUCURSAL').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
-  const dateSlug = formatDateFilenameES(cedisOrder.date || getTodayIsoDate());
+  const branchFile = formatBranchForFilename(state.branch || 'Sucursal');
+  const dateFile = formatDateDMYDash(cedisOrder.date || getTodayIsoDate());
   const dateDMY = formatDateDMY(cedisOrder.date || getTodayIsoDate());
-  const filename = `LISTA_${branchClean}_COSTOS_${dateSlug}.xlsx`;
-  const subject = `Pedido CEDIS - ${state.branch} - ${dateDMY}`;
+  const filename = `Lista_${branchFile}_${dateFile}.xlsx`;
+  const subject = `Lista_${branchFile}_${dateFile}`;
 
   if (cedisCatalog.email) {
     copyTextSilent(cedisCatalog.email);
@@ -5180,7 +5149,6 @@ async function sendCedisOrderExcel() {
     `Sucursal: ${state.branch}`,
     `Fecha: ${dateDMY}`,
     `Artículos solicitados: ${stats.orderedCount} (${fmtNum(stats.totalUnits)} unidades)`,
-    canSeeCosts() ? `Total estimado: ${formatMoney(stats.totalCost)}` : '',
     cedisCatalog.email ? `Enviar a: ${cedisCatalog.email}` : '',
     `Elaboró: ${currentUser ? currentUser.name : 'Equipo'}`
   ].filter(Boolean).join('\n');

@@ -686,9 +686,29 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 50;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+
+    .nav-btn { position: relative; }
+
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 22px);
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
     }
 
     .nav-btn {
@@ -1044,6 +1064,185 @@
     body.role-capturista .admin-only { display: none !important; }
     body.hide-costs .cost-sensitive { display: none !important; }
 
+    /* Pedidos CEDIS */
+    .cedis-action-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .cedis-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: end;
+    }
+
+    .cedis-email-box {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .cedis-email-box span {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .btn-gmail {
+      background: linear-gradient(135deg, #D91E18 0%, #B91C1C 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 30, 24, 0.25);
+    }
+
+    .btn-aguas {
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+    }
+
+    .cedis-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cedis-card.has-qty {
+      border-color: #86EFAC;
+      background: #F0FDF4;
+    }
+
+    .cedis-card.is-agua {
+      border-left: 4px solid #0284C7;
+    }
+
+    .cedis-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cedis-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cedis-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .cedis-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .agua-badge {
+      background: #E0F2FE;
+      color: #0369A1;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .stock-ref-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EEF2FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #D1D5DB;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .stepper button {
+      width: 34px;
+      height: 36px;
+      border: none;
+      background: #F3F4F6;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper button:active { background: #E5E7EB; }
+
+    .stepper input {
+      width: 50px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid #E5E7EB;
+      border-right: 1px solid #E5E7EB;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .cedis-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding-top: 6px;
+      border-top: 1px dashed #D1D5DB;
+    }
+
+    .cedis-sub-row strong { color: var(--green-dark); font-size: 13px; }
+
+
   </style>
 </head>
 <body>
@@ -1143,6 +1342,78 @@
 
       <div class="chips-scroll" id="categoryChips"></div>
       <div id="inventoryList"></div>
+    </section>
+
+    <!-- TAB: PEDIDOS CEDIS -->
+    <section id="tab-pedidos" class="tab-pane">
+      <div class="branch-bar">
+        <label for="cedisBranchSelect">Sucursal:</label>
+        <select id="cedisBranchSelect" onchange="switchBranch(this.value)"></select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Artículos a Pedir</div>
+          <div class="kpi-value red" id="cedisKpiItems">0</div>
+          <div class="kpi-sub" id="cedisKpiUnits">0 unidades totales</div>
+        </div>
+        <div class="kpi-card cost-sensitive">
+          <div class="kpi-label">Total Estimado</div>
+          <div class="kpi-value green" id="cedisKpiTotal">$0.00</div>
+          <div class="kpi-sub" id="cedisKpiAguasSub">0 aguas pedidas</div>
+        </div>
+        <div class="kpi-card hidden" id="cedisKpiAguasCard">
+          <div class="kpi-label">Pedido de Aguas</div>
+          <div class="kpi-value green" id="cedisKpiAguasOnly">0</div>
+          <div class="kpi-sub">Listo para WhatsApp</div>
+        </div>
+      </div>
+
+      <!-- Acciones de Envío (Gmail + WhatsApp Aguas) -->
+      <div class="cedis-action-card">
+        <div class="cedis-meta-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cedisDateInput">Fecha del pedido</label>
+            <input type="date" id="cedisDateInput" onchange="onCedisDateChange(this.value)" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Correo CEDIS (Gmail)</label>
+            <div class="cedis-email-box">
+              <span id="cedisEmailDisplay">Sin configurar</span>
+              <button type="button" class="link-btn admin-only" style="font-size:11.5px;white-space:nowrap;" onclick="editCedisEmailPrompt()">Editar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-gap">
+          <button class="btn btn-gmail" type="button" onclick="sendCedisOrderExcel()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Generar Excel y Enviar por Gmail
+          </button>
+          <button class="btn btn-aguas" type="button" onclick="sendAguasWhatsApp()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span id="btnAguasLabel">Enviar Pedido de Aguas (WhatsApp)</span>
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" type="button" style="padding:10px;font-size:13px;" onclick="copyCedisEmailOnly()">Copiar correo CEDIS</button>
+            <button class="btn btn-warning" type="button" style="padding:10px;font-size:13px;" onclick="clearCedisOrder()">Limpiar pedido (0)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cedisSearchInput" type="search" placeholder="Buscar producto CEDIS (ej. Carne, Agua, Pan...)" oninput="renderCedisList()" />
+      </div>
+
+      <div class="chips-scroll" id="cedisSectionChips"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <span style="font-size:12px;color:var(--muted);font-weight:600;" id="cedisLastEditedInfo"></span>
+        <button type="button" class="btn-sum-entry admin-only" style="background:var(--red);" onclick="openCedisItemModal()">+ Producto CEDIS</button>
+      </div>
+
+      <div id="cedisList"></div>
     </section>
 
     <!-- TAB 2: REPORTE -->
@@ -1270,6 +1541,17 @@
         </label>
       </div>
 
+      <!-- Configuración Pedidos CEDIS (Solo Admin) -->
+      <div class="panel admin-only">
+        <div class="panel-title">Pedidos a CEDIS (Gmail y Catálogo)</div>
+        <p class="panel-desc">Configura el correo de CEDIS que se copia automáticamente al enviar tu Excel. Se sincroniza con todos los celulares.</p>
+        <div class="form-group">
+          <label for="cfgCedisEmail">Correo de Gmail de CEDIS</label>
+          <input type="email" id="cfgCedisEmail" placeholder="Ej. pedidos.cedis@gmail.com" onchange="saveCedisEmailFromSettings(this.value)" />
+        </div>
+        <button class="btn btn-secondary" type="button" onclick="resetDefaultCedisCatalog()">Restaurar lista oficial CEDIS (157 productos)</button>
+      </div>
+
       <!-- Catálogo en Excel (Solo Admin) -->
       <div class="panel admin-only">
         <div class="panel-title">Catálogo en Excel</div>
@@ -1333,15 +1615,20 @@
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-inventario" type="button" onclick="switchTab('inventario')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
       <span>Inventario</span>
     </button>
+    <button class="nav-btn" id="nav-pedidos" type="button" onclick="switchTab('pedidos')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+      <span>Pedidos</span>
+      <span class="nav-badge hidden" id="navPedidosBadge">0</span>
+    </button>
     <button class="nav-btn" id="nav-reporte" type="button" onclick="switchTab('reporte')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
       <span>Reporte</span>
     </button>
     <button class="nav-btn" id="nav-gestion" type="button" onclick="switchTab('gestion')">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Gestión</span>
     </button>
   </nav>
@@ -1507,6 +1794,52 @@ const firebaseConfig = {
         <button class="btn btn-primary" type="button" onclick="saveFirebaseConfigFromModal()">Conectar y Guardar</button>
         <button class="btn btn-danger-outline" type="button" onclick="disconnectFirebase()">Desconectar (usar solo local)</button>
       </div>
+    </div>
+  </div>
+
+    <!-- Modal: Add / Edit CEDIS Item -->
+  <div class="modal-backdrop" id="cedisItemModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="cedisItemModalTitle">Producto CEDIS</h3>
+        <button class="modal-close" type="button" onclick="closeModal('cedisItemModal')">&times;</button>
+      </div>
+      <form id="cedisItemForm" onsubmit="saveCedisItemForm(event)">
+        <input type="hidden" id="cedisEditId" />
+        <div class="form-group">
+          <label for="cedisEditName">Nombre en formato CEDIS *</label>
+          <input type="text" id="cedisEditName" placeholder="Ej. CARNE CLASICA" required />
+        </div>
+        <div class="dual-inputs" style="margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cedisEditSection">Sección del formato *</label>
+            <select id="cedisEditSection" required>
+              <option value="Carnes y Congelados">Carnes y Congelados (Col 1)</option>
+              <option value="Aguas">Aguas (Col 1)</option>
+              <option value="Verduras">Verduras (Col 1)</option>
+              <option value="Refrigerados">Refrigerados (Col 1)</option>
+              <option value="Desechable">Desechable (Col 1)</option>
+              <option value="Pan y Abarrotes">Pan y Abarrotes (Col 2)</option>
+              <option value="Bebidas y Frappes">Bebidas y Frappes (Col 2)</option>
+              <option value="Limpieza">Limpieza (Col 3)</option>
+              <option value="Papelería">Papelería (Col 3)</option>
+              <option value="Micheladas">Ingr. Micheladas (Col 3)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="cedisEditPrice">Precio unitario ($)</label>
+            <input type="number" id="cedisEditPrice" step="0.01" min="0" value="0" />
+          </div>
+        </div>
+        <label class="switch-row">
+          <span>Incluir en mensaje de Aguas (WhatsApp)</span>
+          <input type="checkbox" id="cedisEditIsAgua" />
+        </label>
+        <div class="stack-gap">
+          <button class="btn btn-primary" type="submit">Guardar en Lista CEDIS</button>
+          <button class="btn btn-danger-outline hidden" id="btnDeleteCedisItem" type="button" onclick="deleteCedisItemFromModal()">Eliminar producto de la lista</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1831,6 +2164,8 @@ function initFirebaseIfConfigured() {
     setSyncStatus(navigator.onLine ? 'online' : 'offline', navigator.onLine ? 'En línea' : 'Sin señal');
     attachConfigListener();
     attachBranchListener();
+    attachCedisCatalogListener();
+    attachCedisOrderListener();
     return true;
   } catch (err) {
     console.error('Error iniciando Firebase:', err);
@@ -2118,6 +2453,8 @@ function disconnectFirebase() {
   localStorage.removeItem(FB_CFG_STORAGE_KEY);
   if (unsubConfig) { unsubConfig(); unsubConfig = null; }
   if (unsubItems) { unsubItems(); unsubItems = null; }
+  if (unsubCedisCat) { unsubCedisCat(); unsubCedisCat = null; }
+  if (unsubCedisOrder) { unsubCedisOrder(); unsubCedisOrder = null; }
   fbDb = null;
   fbConnected = false;
   closeModal('firebaseModal');
@@ -2176,8 +2513,10 @@ function handleLoginSubmit(e) {
   // Load branch data
   const cached = loadBranchLocal(state.branch, state.month);
   state.products = cached !== null ? cached : [];
+  loadCedisOrderLocal(state.branch);
   if (fbConnected) {
     attachBranchListener();
+    attachCedisOrderListener();
   }
 
   applyRoleUI();
@@ -2212,6 +2551,8 @@ function applyRoleUI() {
   // Toggle Capturista KPI cards vs Cost KPI cards
   document.getElementById('kpiCap1').classList.toggle('hidden', showCosts);
   document.getElementById('kpiCap2').classList.toggle('hidden', showCosts);
+  const cAguasCard = document.getElementById('cedisKpiAguasCard');
+  if (cAguasCard) cAguasCard.classList.toggle('hidden', showCosts);
 
   const chk = document.getElementById('cfgShowCostsCap');
   if (chk) chk.checked = Boolean(appConfig.showCostsToCapturista);
@@ -2234,6 +2575,12 @@ function renderBranchSelectors() {
     cfgSel.innerHTML = optionsHtml;
     cfgSel.value = state.branch;
     cfgSel.disabled = allowed.length <= 1;
+  }
+  const cedisSel = document.getElementById('cedisBranchSelect');
+  if (cedisSel) {
+    cedisSel.innerHTML = optionsHtml;
+    cedisSel.value = state.branch;
+    cedisSel.disabled = allowed.length <= 1;
   }
 
   // Admin branch management list
@@ -2271,8 +2618,10 @@ function switchBranch(newBranch) {
   const cached = loadBranchLocal(state.branch, state.month);
   state.products = cached !== null ? cached : [];
 
+  loadCedisOrderLocal(state.branch);
   if (fbConnected) {
     attachBranchListener();
+    attachCedisOrderListener();
   }
   renderAll();
   showToast('Sucursal activa: ' + newBranch);
@@ -2591,6 +2940,7 @@ function renderAll() {
   renderKPIs();
   renderCategoryChips();
   renderInventory();
+  renderCedisAll();
   if (document.getElementById('tab-reporte').classList.contains('active')) {
     renderReport();
   }
@@ -3871,12 +4221,13 @@ async function clearAllProducts() {
    NAVIGATION, UTILS & APP INIT
    ========================================================= */
 function switchTab(tab) {
-  ['inventario', 'reporte', 'gestion'].forEach(t => {
+  ['inventario', 'pedidos', 'reporte', 'gestion'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('nav-' + t).classList.toggle('active', t === tab);
   });
   document.getElementById('fabAdd').classList.toggle('hidden', tab !== 'inventario' || !isAdmin());
   if (tab === 'reporte') renderReport();
+  if (tab === 'pedidos') renderCedisAll();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -3928,9 +4279,1033 @@ function bootFirebaseWithRetry(attempt = 0) {
   }
 }
 
+
+/* =========================================================
+   MÓDULO PEDIDOS A CEDIS (EXCEL MAÑOS + GMAIL + WHATSAPP AGUAS)
+   ========================================================= */
+const CEDIS_CAT_STORAGE_KEY = 'tancitaro_cedis_catalog_v1';
+const DEFAULT_CEDIS_ITEMS = [{"id": "c_001", "name": "CARNE CLASICA", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 525.0, "isAgua": false}, {"id": "c_002", "name": "CARNE RES DELGADA", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 670.0, "isAgua": false}, {"id": "c_003", "name": "CARNE RUES GRUESA", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 536.0, "isAgua": false}, {"id": "c_004", "name": "CARNE ARRACHERA", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 600.0, "isAgua": false}, {"id": "c_005", "name": "CARNE SIRLOIN", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 552.0, "isAgua": false}, {"id": "c_006", "name": "CARNE POLLO MAÑOS", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 528.0, "isAgua": false}, {"id": "c_007", "name": "Carne hamb empanizada", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 1095.0, "isAgua": false}, {"id": "c_008", "name": "ALITAS", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 399.0, "isAgua": false}, {"id": "c_009", "name": "BASE ESPECIAL", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 237.0, "isAgua": false}, {"id": "c_010", "name": "FRESAS", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 465.0, "isAgua": false}, {"id": "c_011", "name": "Papas", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 710.0, "isAgua": false}, {"id": "c_012", "name": "Papa gajo", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 900.0, "isAgua": false}, {"id": "c_013", "name": "Boneless pilgrims", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 2250.0, "isAgua": false}, {"id": "c_014", "name": "Nuggets pilgrims", "block": 1, "excelGroup": "B1_TOP", "section": "Carnes y Congelados", "price": 1170.0, "isAgua": false}, {"id": "c_015", "name": "Agua horchata", "block": 1, "excelGroup": "B1_TOP", "section": "Aguas", "price": 17.0, "isAgua": true}, {"id": "c_016", "name": "Agua jamaica", "block": 1, "excelGroup": "B1_TOP", "section": "Aguas", "price": 15.0, "isAgua": true}, {"id": "c_017", "name": "Agua alfalfa", "block": 1, "excelGroup": "B1_TOP", "section": "Aguas", "price": 15.0, "isAgua": true}, {"id": "c_018", "name": "Lechuga", "block": 1, "excelGroup": "B1_TOP", "section": "Verduras", "price": 50.0, "isAgua": false}, {"id": "c_019", "name": "Ensa. Mixta", "block": 1, "excelGroup": "B1_TOP", "section": "Verduras", "price": 50.0, "isAgua": false}, {"id": "c_020", "name": "Jitomate", "block": 1, "excelGroup": "B1_TOP", "section": "Verduras", "price": 25.0, "isAgua": false}, {"id": "c_021", "name": "Cebolla", "block": 1, "excelGroup": "B1_TOP", "section": "Verduras", "price": 35.0, "isAgua": false}, {"id": "c_022", "name": "Tocino", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 630.0, "isAgua": false}, {"id": "c_023", "name": "Jamon", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 70.0, "isAgua": false}, {"id": "c_024", "name": "Salami", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 110.0, "isAgua": false}, {"id": "c_025", "name": "Chimichurri", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 43.0, "isAgua": false}, {"id": "c_026", "name": "Salchicha", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 128.0, "isAgua": false}, {"id": "c_027", "name": "Q. amarillo", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 561.6, "isAgua": false}, {"id": "c_028", "name": "Q. blanco", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 360.0, "isAgua": false}, {"id": "c_029", "name": "PERLAS", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 180.0, "isAgua": false}, {"id": "c_030", "name": "Preparado de Mango", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 235.0, "isAgua": false}, {"id": "c_031", "name": "Concentrado De Vainilla", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 85.0, "isAgua": false}, {"id": "c_032", "name": "Blue Berry Smothie", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 255.0, "isAgua": false}, {"id": "c_033", "name": "Crema para batir", "block": 1, "excelGroup": "B1_REFRIG", "section": "Refrigerados", "price": 104.0, "isAgua": false}, {"id": "c_034", "name": "Porta burguer bio", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 450.0, "isAgua": false}, {"id": "c_035", "name": "Porta hot dog", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 125.0, "isAgua": false}, {"id": "c_036", "name": "Charola 855", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 19.0, "isAgua": false}, {"id": "c_037", "name": "Contenedor 7x7", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 298.0, "isAgua": false}, {"id": "c_038", "name": "Bolsa De Rollo", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 85.0, "isAgua": false}, {"id": "c_039", "name": "Bolsa de Agarradera", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 85.0, "isAgua": false}, {"id": "c_040", "name": "Tapas envase 1 lt", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 36.5, "isAgua": false}, {"id": "c_041", "name": "Envase 1 lt", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 65.0, "isAgua": false}, {"id": "c_042", "name": "Vaso 1/2 lt", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 55.0, "isAgua": false}, {"id": "c_043", "name": "Vasos #8", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 29.0, "isAgua": false}, {"id": "c_044", "name": "Tenedores", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 40.0, "isAgua": false}, {"id": "c_045", "name": "Vaso # 0", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 470.0, "isAgua": false}, {"id": "c_046", "name": "Tapas #0", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 330.0, "isAgua": false}, {"id": "c_047", "name": "Popotes", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 0, "isAgua": false}, {"id": "c_048", "name": "Vaso 16 EU", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 85.0, "isAgua": false}, {"id": "c_049", "name": "Tapa domo", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 36.0, "isAgua": false}, {"id": "c_050", "name": "Popotes p/perlas", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 110.0, "isAgua": false}, {"id": "c_051", "name": "Portavasos", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 670.0, "isAgua": false}, {"id": "c_052", "name": "Servilletas 500 hojas", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 0, "isAgua": false}, {"id": "c_053", "name": "Capsulas de nitrogeno", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 170.0, "isAgua": false}, {"id": "c_054", "name": "Tapa plana EU p/ frappes", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 36.5, "isAgua": false}, {"id": "c_055", "name": "Vaso impreso", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 670.0, "isAgua": false}, {"id": "c_056", "name": "Lamina de platos TANCI", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 345.0, "isAgua": false}, {"id": "c_057", "name": "SERVILLETA BARRAMESA", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 550.0, "isAgua": false}, {"id": "c_058", "name": "Toalla sanitas", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 265.0, "isAgua": false}, {"id": "c_059", "name": "Palillos p/hambur", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 25.0, "isAgua": false}, {"id": "c_060", "name": "Palillos", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 670.0, "isAgua": false}, {"id": "c_061", "name": "Rollo termico logo", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 145.0, "isAgua": false}, {"id": "c_062", "name": "Rollo termico sin logo", "block": 1, "excelGroup": "B1_DESECH", "section": "Desechable", "price": 145.0, "isAgua": false}, {"id": "c_063", "name": "Pan Grande", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 89.0, "isAgua": false}, {"id": "c_064", "name": "Pan chico", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 49.0, "isAgua": false}, {"id": "c_065", "name": "Pan Hot dog", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 65.0, "isAgua": false}, {"id": "c_066", "name": "Tortillas", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 65.0, "isAgua": false}, {"id": "c_067", "name": "Dulces TANCITARO", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 280.0, "isAgua": false}, {"id": "c_068", "name": "Catsup", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 141.0, "isAgua": false}, {"id": "c_069", "name": "Salsa hot", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 279.0, "isAgua": false}, {"id": "c_070", "name": "Ranch", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 360.0, "isAgua": false}, {"id": "c_071", "name": "BBQ Hot", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 295.0, "isAgua": false}, {"id": "c_072", "name": "BBQ heinz", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 305.0, "isAgua": false}, {"id": "c_073", "name": "Mango Habanero", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 350.0, "isAgua": false}, {"id": "c_074", "name": "Aceite Galon", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 750.0, "isAgua": false}, {"id": "c_075", "name": "Aceite Cristal", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 43.0, "isAgua": false}, {"id": "c_076", "name": "Mayonesa", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 285.0, "isAgua": false}, {"id": "c_077", "name": "Mostaza", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 141.0, "isAgua": false}, {"id": "c_078", "name": "Catsup sobre", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 465.0, "isAgua": false}, {"id": "c_079", "name": "Mostaza sobre", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 300.0, "isAgua": false}, {"id": "c_080", "name": "Mayonesa Sobre", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 350.0, "isAgua": false}, {"id": "c_081", "name": "Pepinillos", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 175.0, "isAgua": false}, {"id": "c_082", "name": "Jalapeño", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 93.0, "isAgua": false}, {"id": "c_083", "name": "Piña LATA", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 210.0, "isAgua": false}, {"id": "c_084", "name": "Champiñon", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 166.0, "isAgua": false}, {"id": "c_085", "name": "Cerezas en almibar", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 285.0, "isAgua": false}, {"id": "c_086", "name": "Chispas de Chocolate", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 65.0, "isAgua": false}, {"id": "c_087", "name": "Hersheys liquido", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 75.0, "isAgua": false}, {"id": "c_088", "name": "Choco huevo sorpresa", "block": 2, "excelGroup": "B2_MAIN", "section": "Pan y Abarrotes", "price": 220.0, "isAgua": false}, {"id": "c_089", "name": "Leche", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 325.0, "isAgua": false}, {"id": "c_090", "name": "COCACOLA ZERO", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 371.5, "isAgua": false}, {"id": "c_091", "name": "COCACOLA", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 371.5, "isAgua": false}, {"id": "c_092", "name": "Coca light", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 0, "isAgua": false}, {"id": "c_093", "name": "Sprite", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 346.0, "isAgua": false}, {"id": "c_094", "name": "Mundet", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 346.0, "isAgua": false}, {"id": "c_095", "name": "Fanta", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 336.0, "isAgua": false}, {"id": "c_096", "name": "Bebidas Kids", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 260.0, "isAgua": false}, {"id": "c_097", "name": "Agua mineral", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 305.0, "isAgua": false}, {"id": "c_098", "name": "Agua natural", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 110.0, "isAgua": false}, {"id": "c_099", "name": "Agua 500ml", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 0, "isAgua": false}, {"id": "c_100", "name": "Garrafon Agua", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 65.0, "isAgua": false}, {"id": "c_101", "name": "Microdin", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 93.0, "isAgua": false}, {"id": "c_102", "name": "Capuccino", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 250.0, "isAgua": false}, {"id": "c_103", "name": "Moka", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 250.0, "isAgua": false}, {"id": "c_104", "name": "Galleta oreo malteadas", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 100.0, "isAgua": false}, {"id": "c_105", "name": "Galleta oreo frappe", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 221.0, "isAgua": false}, {"id": "c_106", "name": "Chocolate en polvo", "block": 2, "excelGroup": "B2_MAIN", "section": "Bebidas y Frappes", "price": 89.0, "isAgua": false}, {"id": "c_107", "name": "caja papel 180", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 410.0, "isAgua": false}, {"id": "c_108", "name": "Bolsa Jumbo", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 50.0, "isAgua": false}, {"id": "c_109", "name": "Bolsa 35X70", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_110", "name": "Cofias", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 75.0, "isAgua": false}, {"id": "c_111", "name": "Cubre bocas", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 50.0, "isAgua": false}, {"id": "c_112", "name": "Desengrasante", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 135.0, "isAgua": false}, {"id": "c_113", "name": "Jabon de Trastes", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 129.0, "isAgua": false}, {"id": "c_114", "name": "Jabon Polvo", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 15.0, "isAgua": false}, {"id": "c_115", "name": "Cloro", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 165.0, "isAgua": false}, {"id": "c_116", "name": "Fabuloso", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 200.0, "isAgua": false}, {"id": "c_117", "name": "Fibras", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 18.0, "isAgua": false}, {"id": "c_118", "name": "Franelas AZUL", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_119", "name": "Franelas NARANJA", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_120", "name": "Franelas VERDE", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 28.0, "isAgua": false}, {"id": "c_121", "name": "Jabon de manos", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 35.0, "isAgua": false}, {"id": "c_122", "name": "Atomizador", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 45.0, "isAgua": false}, {"id": "c_123", "name": "Mechudo", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 85.0, "isAgua": false}, {"id": "c_124", "name": "Bomba WC", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_125", "name": "Cepillo sanitario", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_126", "name": "Cubeta", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_127", "name": "Estropajo", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 23.0, "isAgua": false}, {"id": "c_128", "name": "Escoba", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_129", "name": "Guantes Baño", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 38.0, "isAgua": false}, {"id": "c_130", "name": "Ácido Muriatico", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_131", "name": "Recogedor", "block": 3, "excelGroup": "B3_LIMP", "section": "Limpieza", "price": 0, "isAgua": false}, {"id": "c_132", "name": "Caja de Sobres", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 235.0, "isAgua": false}, {"id": "c_133", "name": "Caja de Grapas", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_134", "name": "Calculadora", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_135", "name": "Marcador Billetes", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_136", "name": "Pila AA", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_137", "name": "Pila AAA", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_138", "name": "Plumas", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_139", "name": "Cinchos p/jugos", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 3.0, "isAgua": false}, {"id": "c_140", "name": "Protectores p/juegos", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 184.0, "isAgua": false}, {"id": "c_141", "name": "Pelotitas p/juegos", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_142", "name": "Rollo Terminal", "block": 3, "excelGroup": "B3_PAPEL", "section": "Papelería", "price": 0, "isAgua": false}, {"id": "c_143", "name": "LIMON", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 35.0, "isAgua": false}, {"id": "c_144", "name": "SAL", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 20.0, "isAgua": false}, {"id": "c_145", "name": "SALSA INGLESA", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 200.0, "isAgua": false}, {"id": "c_146", "name": "SALSA MAGGI", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 260.0, "isAgua": false}, {"id": "c_147", "name": "SALSA VALENTINA", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 0, "isAgua": false}, {"id": "c_148", "name": "CLAMATO", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 118.0, "isAgua": false}, {"id": "c_149", "name": "HIELO", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 29.0, "isAgua": false}, {"id": "c_150", "name": "CERVEZA CORONA", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 414.0, "isAgua": false}, {"id": "c_151", "name": "CERVEZA VICTORIA", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 415.0, "isAgua": false}, {"id": "c_152", "name": "JUGO MANGO", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 35.0, "isAgua": false}, {"id": "c_153", "name": "JUGO PIÑA", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 35.0, "isAgua": false}, {"id": "c_154", "name": "SALSA TABASCO", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 180.0, "isAgua": false}, {"id": "c_155", "name": "BANDERILLAS", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 84.0, "isAgua": false}, {"id": "c_156", "name": "TAJIN", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 32.0, "isAgua": false}, {"id": "c_157", "name": "CHAMOY", "block": 3, "excelGroup": "B3_MICHE", "section": "Micheladas", "price": 45.0, "isAgua": false}];
+
+function getTodayIsoDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatDateDMY(iso) {
+  if (!iso || !iso.includes('-')) return iso || '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function formatDateFilenameES(iso) {
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const parts = (iso || getTodayIsoDate()).split('-');
+  const d = parseInt(parts[2], 10) || 1;
+  const m = (parseInt(parts[1], 10) || 1) - 1;
+  return `${String(d).padStart(2, '0')}_${meses[m] || 'mes'}`;
+}
+
+function sectionToExcelMeta(section) {
+  const s = String(section || '').trim();
+  if (s === 'Refrigerados') return { block: 1, excelGroup: 'B1_REFRIG' };
+  if (s === 'Desechable') return { block: 1, excelGroup: 'B1_DESECH' };
+  if (s === 'Carnes y Congelados' || s === 'Aguas' || s === 'Verduras') return { block: 1, excelGroup: 'B1_TOP' };
+  if (s === 'Pan y Abarrotes' || s === 'Bebidas y Frappes') return { block: 2, excelGroup: 'B2_MAIN' };
+  if (s === 'Papelería') return { block: 3, excelGroup: 'B3_PAPEL' };
+  if (s === 'Micheladas') return { block: 3, excelGroup: 'B3_MICHE' };
+  return { block: 3, excelGroup: 'B3_LIMP' };
+}
+
+function cedisOrderLocalKey(branch) {
+  return `tancitaro_cedis_order_v1__${branchSlug(branch)}`;
+}
+
+const CEDIS_PRICE_VERSION = 2;
+let cedisCatalog = {
+  email: '',
+  priceVersion: CEDIS_PRICE_VERSION,
+  items: DEFAULT_CEDIS_ITEMS.map(x => ({ ...x }))
+};
+
+function backfillMissingCedisPrices(itemsList) {
+  const defaultMap = {};
+  DEFAULT_CEDIS_ITEMS.forEach(d => { if (d.price > 0) defaultMap[d.id] = d.price; });
+  let changed = false;
+  const updated = itemsList.map(it => {
+    const norm = normalizeCedisItem(it);
+    if ((Number(norm.price) || 0) === 0 && defaultMap[norm.id]) {
+      norm.price = defaultMap[norm.id];
+      changed = true;
+    }
+    return norm;
+  });
+  return { items: updated, changed };
+}
+
+let cedisOrder = {
+  branch: 'Madrazo',
+  date: getTodayIsoDate(),
+  quantities: {},
+  updatedBy: '',
+  updatedAt: 0
+};
+
+let activeCedisSection = 'Todos';
+let unsubCedisCat = null;
+let unsubCedisOrder = null;
+
+function normalizeCedisItem(item) {
+  const meta = sectionToExcelMeta(item.section);
+  return {
+    id: item.id || ('c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+    name: String(item.name || 'Producto').trim(),
+    section: String(item.section || 'Carnes y Congelados').trim(),
+    block: Number(item.block) || meta.block,
+    excelGroup: item.excelGroup || meta.excelGroup,
+    price: Math.max(0, Number(item.price) || 0),
+    isAgua: Boolean(item.isAgua)
+  };
+}
+
+function saveCedisCatalogLocal() {
+  try {
+    localStorage.setItem(CEDIS_CAT_STORAGE_KEY, JSON.stringify(cedisCatalog));
+  } catch (e) {}
+}
+
+function saveCedisOrderLocal(branch = state.branch) {
+  try {
+    localStorage.setItem(cedisOrderLocalKey(branch), JSON.stringify(cedisOrder));
+  } catch (e) {}
+}
+
+function loadCedisOrderLocal(branch = state.branch) {
+  try {
+    const raw = localStorage.getItem(cedisOrderLocalKey(branch));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      cedisOrder = {
+        branch,
+        date: parsed.date || getTodayIsoDate(),
+        quantities: (parsed.quantities && typeof parsed.quantities === 'object') ? parsed.quantities : {},
+        updatedBy: parsed.updatedBy || '',
+        updatedAt: Number(parsed.updatedAt) || 0
+      };
+      return;
+    }
+  } catch (e) {}
+  cedisOrder = {
+    branch,
+    date: getTodayIsoDate(),
+    quantities: {},
+    updatedBy: '',
+    updatedAt: 0
+  };
+}
+
+function loadCedisLocalData() {
+  try {
+    const raw = localStorage.getItem(CEDIS_CAT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      cedisCatalog.email = String(parsed.email || '').trim();
+      cedisCatalog.priceVersion = Number(parsed.priceVersion) || 1;
+      if (Array.isArray(parsed.items) && parsed.items.length) {
+        if (cedisCatalog.priceVersion < CEDIS_PRICE_VERSION) {
+          const bf = backfillMissingCedisPrices(parsed.items);
+          cedisCatalog.items = bf.items;
+          cedisCatalog.priceVersion = CEDIS_PRICE_VERSION;
+          saveCedisCatalogLocal();
+        } else {
+          cedisCatalog.items = parsed.items.map(normalizeCedisItem);
+        }
+      }
+    }
+  } catch (e) {}
+  loadCedisOrderLocal(state.branch);
+}
+
+function attachCedisCatalogListener() {
+  if (!fbDb) return;
+  if (unsubCedisCat) { unsubCedisCat(); unsubCedisCat = null; }
+
+  const ref = fbDb.collection('tancitaro_config').doc('cedis_catalog');
+  unsubCedisCat = ref.onSnapshot((snap) => {
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (d.email !== undefined) cedisCatalog.email = String(d.email || '').trim();
+      const cloudVer = Number(d.priceVersion) || 1;
+      if (Array.isArray(d.items) && d.items.length) {
+        if (cloudVer < CEDIS_PRICE_VERSION) {
+          const bf = backfillMissingCedisPrices(d.items);
+          cedisCatalog.items = bf.items;
+          cedisCatalog.priceVersion = CEDIS_PRICE_VERSION;
+          saveCedisCatalogLocal();
+          if (bf.changed) saveCedisCatalogToCloud();
+        } else {
+          cedisCatalog.items = d.items.map(normalizeCedisItem);
+          cedisCatalog.priceVersion = cloudVer;
+          saveCedisCatalogLocal();
+        }
+      }
+      renderCedisAll();
+    } else {
+      saveCedisCatalogToCloud();
+    }
+  }, (err) => console.error('CEDIS catalog listener error:', err));
+}
+
+function saveCedisCatalogToCloud() {
+  cedisCatalog.priceVersion = CEDIS_PRICE_VERSION;
+  saveCedisCatalogLocal();
+  if (!fbDb) return Promise.resolve();
+  return fbDb.collection('tancitaro_config').doc('cedis_catalog').set({
+    email: cedisCatalog.email || '',
+    priceVersion: CEDIS_PRICE_VERSION,
+    items: cedisCatalog.items,
+    updatedAt: Date.now(),
+    updatedBy: currentUser ? currentUser.name : 'Sistema'
+  }, { merge: true }).catch(err => console.error('Error guardando catálogo CEDIS:', err));
+}
+
+function attachCedisOrderListener() {
+  if (unsubCedisOrder) { unsubCedisOrder(); unsubCedisOrder = null; }
+  if (!fbDb) return;
+
+  const targetBranch = state.branch;
+  const docRef = fbDb.collection('tancitaro_config').doc('cedis_order_' + branchSlug(targetBranch));
+  unsubCedisOrder = docRef.onSnapshot((snap) => {
+    if (targetBranch !== state.branch) return;
+    if (snap.exists) {
+      const d = snap.data() || {};
+      cedisOrder = {
+        branch: targetBranch,
+        date: d.date || getTodayIsoDate(),
+        quantities: (d.quantities && typeof d.quantities === 'object') ? d.quantities : {},
+        updatedBy: d.updatedBy || '',
+        updatedAt: Number(d.updatedAt) || 0
+      };
+      saveCedisOrderLocal(targetBranch);
+    } else {
+      cedisOrder = {
+        branch: targetBranch,
+        date: getTodayIsoDate(),
+        quantities: {},
+        updatedBy: '',
+        updatedAt: 0
+      };
+    }
+    renderCedisAll();
+  }, (err) => console.error('CEDIS order listener error:', err));
+}
+
+function saveCedisOrderToCloud() {
+  cedisOrder.branch = state.branch;
+  cedisOrder.updatedBy = currentUser ? currentUser.name : 'Usuario';
+  cedisOrder.updatedAt = Date.now();
+  saveCedisOrderLocal(state.branch);
+  if (!fbDb) return Promise.resolve();
+  return fbDb.collection('tancitaro_config').doc('cedis_order_' + branchSlug(state.branch)).set({
+    branch: state.branch,
+    date: cedisOrder.date || getTodayIsoDate(),
+    quantities: cedisOrder.quantities || {},
+    updatedBy: cedisOrder.updatedBy,
+    updatedAt: cedisOrder.updatedAt
+  }).catch(err => console.error('Error guardando pedido CEDIS:', err));
+}
+
+/* Referencia cruzada en vivo con las existencias del Inventario */
+function normalizeMatchText(str) {
+  return String(str || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\b(de|la|el|los|las|p|para|en|con|rues)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function findMatchingInventoryStock(cedisName) {
+  if (!state.products || !state.products.length) return null;
+  const target = normalizeMatchText(cedisName);
+  if (!target || target.length < 3) return null;
+
+  const targetWords = target.split(' ').filter(w => w.length >= 3);
+  let best = null;
+  let bestScore = 0;
+
+  for (const p of state.products) {
+    const pNorm = normalizeMatchText(p.name);
+    if (!pNorm) continue;
+    if (pNorm === target) { best = p; bestScore = 100; break; }
+    if (pNorm.includes(target) || target.includes(pNorm)) {
+      const sc = 80;
+      if (sc > bestScore) { best = p; bestScore = sc; }
+      continue;
+    }
+    if (targetWords.length) {
+      const pWords = pNorm.split(' ').filter(w => w.length >= 3);
+      let hits = 0;
+      for (const tw of targetWords) {
+        if (pWords.some(pw => pw === tw || (tw.length >= 4 && pw.startsWith(tw.slice(0, 4))))) hits++;
+      }
+      const ratio = hits / Math.max(targetWords.length, pWords.length);
+      if (hits >= 1 && ratio >= 0.5 && (ratio * 70) > bestScore) {
+        best = p;
+        bestScore = ratio * 70;
+      }
+    }
+  }
+
+  if (!best) return null;
+  const c = calcProduct(best);
+  const hasFinal = (best.finComp > 0 || best.finAb > 0);
+  if (hasFinal) {
+    return `Inv. Final: ${formatQtyBreakdown(c.finOpenTotal, best)}`;
+  }
+  const avail = c.iniOpenTotal + c.entOpenTotal;
+  if (avail > 0) {
+    return `Disponible (Ini+Ent): ${formatQtyBreakdown(avail, best)}`;
+  }
+  return `En inventario: 0 ${pluralUnit(best.completeUnit, 0)}`;
+}
+
+function getCedisSummaryStats() {
+  let orderedCount = 0;
+  let totalUnits = 0;
+  let totalCost = 0;
+  let aguasCount = 0;
+  let aguasUnits = 0;
+
+  cedisCatalog.items.forEach(item => {
+    const qty = Math.max(0, Number(cedisOrder.quantities[item.id]) || 0);
+    if (qty > 0) {
+      orderedCount++;
+      totalUnits += qty;
+      totalCost += qty * (Number(item.price) || 0);
+      if (item.isAgua) {
+        aguasCount++;
+        aguasUnits += qty;
+      }
+    }
+  });
+
+  return { orderedCount, totalUnits, totalCost, aguasCount, aguasUnits };
+}
+
+function renderCedisAll() {
+  const stats = getCedisSummaryStats();
+
+  const badge = document.getElementById('navPedidosBadge');
+  if (badge) {
+    badge.textContent = String(stats.orderedCount);
+    badge.classList.toggle('hidden', stats.orderedCount === 0);
+  }
+
+  const cfgEmail = document.getElementById('cfgCedisEmail');
+  if (cfgEmail && document.activeElement !== cfgEmail) cfgEmail.value = cedisCatalog.email || '';
+
+  const emailDisp = document.getElementById('cedisEmailDisplay');
+  if (emailDisp) emailDisp.textContent = cedisCatalog.email || 'Sin configurar';
+
+  const dateInp = document.getElementById('cedisDateInput');
+  if (dateInp && document.activeElement !== dateInp) dateInp.value = cedisOrder.date || getTodayIsoDate();
+
+  const elItems = document.getElementById('cedisKpiItems');
+  if (elItems) elItems.textContent = String(stats.orderedCount);
+  const elUnits = document.getElementById('cedisKpiUnits');
+  if (elUnits) elUnits.textContent = `${fmtNum(stats.totalUnits)} unidades totales`;
+  const elTotal = document.getElementById('cedisKpiTotal');
+  if (elTotal) elTotal.textContent = formatMoney(stats.totalCost);
+  const elAguasSub = document.getElementById('cedisKpiAguasSub');
+  if (elAguasSub) elAguasSub.textContent = `${stats.aguasCount} aguas (${fmtNum(stats.aguasUnits)} uds)`;
+  const elAguasOnly = document.getElementById('cedisKpiAguasOnly');
+  if (elAguasOnly) elAguasOnly.textContent = `${fmtNum(stats.aguasUnits)} uds`;
+
+  const btnAguas = document.getElementById('btnAguasLabel');
+  if (btnAguas) {
+    btnAguas.textContent = stats.aguasCount > 0
+      ? `Enviar Pedido de Aguas (${fmtNum(stats.aguasUnits)} uds · WhatsApp)`
+      : 'Enviar Pedido de Aguas (WhatsApp)';
+  }
+
+  const lastEd = document.getElementById('cedisLastEditedInfo');
+  if (lastEd) {
+    lastEd.textContent = cedisOrder.updatedBy
+      ? `Editado por ${cedisOrder.updatedBy}${cedisOrder.updatedAt ? ' · ' + fmtTimeShort(cedisOrder.updatedAt) : ''}`
+      : `${cedisCatalog.items.length} productos en formato CEDIS`;
+  }
+
+  renderCedisSectionChips(stats.orderedCount);
+  renderCedisList();
+}
+
+function renderCedisSectionChips(orderedCount) {
+  const wrap = document.getElementById('cedisSectionChips');
+  if (!wrap) return;
+  const orderOfSections = [
+    'Todos', 'Solo pedidos', 'Aguas', 'Carnes y Congelados', 'Verduras',
+    'Refrigerados', 'Desechable', 'Pan y Abarrotes', 'Bebidas y Frappes',
+    'Limpieza', 'Papelería', 'Micheladas'
+  ];
+  const existing = new Set(cedisCatalog.items.map(x => x.section));
+  const chips = orderOfSections.filter(s => s === 'Todos' || s === 'Solo pedidos' || existing.has(s));
+  existing.forEach(s => { if (!chips.includes(s)) chips.push(s); });
+
+  if (!chips.includes(activeCedisSection)) activeCedisSection = 'Todos';
+
+  wrap.innerHTML = chips.map(sec => {
+    const label = sec === 'Solo pedidos' ? `Solo pedidos (${orderedCount})` : sec;
+    return `<button type="button" class="chip ${sec === activeCedisSection ? 'active' : ''}" onclick="setCedisSection('${escapeAttr(sec)}')">${escapeHtml(label)}</button>`;
+  }).join('');
+}
+
+function setCedisSection(sec) {
+  activeCedisSection = sec;
+  renderCedisAll();
+}
+
+function renderCedisList() {
+  const container = document.getElementById('cedisList');
+  if (!container) return;
+
+  const q = (document.getElementById('cedisSearchInput')?.value || '').trim().toLowerCase();
+  const filtered = cedisCatalog.items.filter(item => {
+    const qty = Math.max(0, Number(cedisOrder.quantities[item.id]) || 0);
+    if (activeCedisSection === 'Solo pedidos' && qty <= 0) return false;
+    if (activeCedisSection === 'Aguas' && !item.isAgua && item.section !== 'Aguas') return false;
+    if (activeCedisSection !== 'Todos' && activeCedisSection !== 'Solo pedidos' && activeCedisSection !== 'Aguas' && item.section !== activeCedisSection) return false;
+    if (q && !item.name.toLowerCase().includes(q) && !item.section.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h4>${activeCedisSection === 'Solo pedidos' ? 'Todavía no agregas productos al pedido' : 'Sin coincidencias'}</h4>
+        <p style="margin:0;">${activeCedisSection === 'Solo pedidos' ? 'Toca "Todos" o elige una sección para capturar cantidades.' : 'Prueba con otro nombre o cambia la sección.'}</p>
+      </div>`;
+    return;
+  }
+
+  const showCosts = canSeeCosts();
+  const admin = isAdmin();
+
+  container.innerHTML = filtered.map(item => {
+    const qty = Math.max(0, Number(cedisOrder.quantities[item.id]) || 0);
+    const subtotal = qty * (Number(item.price) || 0);
+    const stockTxt = findMatchingInventoryStock(item.name);
+
+    return `
+      <article class="cedis-card ${qty > 0 ? 'has-qty' : ''} ${item.isAgua ? 'is-agua' : ''}">
+        <div class="cedis-row-main">
+          <div class="cedis-info">
+            <h4 class="cedis-name">${escapeHtml(item.name)}</h4>
+            <div class="cedis-tags">
+              <span class="cat-badge">${escapeHtml(item.section)}</span>
+              ${item.isAgua ? '<span class="agua-badge">WhatsApp Aguas</span>' : ''}
+              ${showCosts && item.price > 0 ? `<span>${formatMoney(item.price)} c/u</span>` : ''}
+            </div>
+            ${stockTxt ? `<div class="stock-ref-pill">${escapeHtml(stockTxt)}</div>` : ''}
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="stepper">
+              <button type="button" onclick="stepCedisQty('${item.id}', -1)">−</button>
+              <input type="number" step="0.5" min="0" inputmode="decimal" value="${qty > 0 ? qty : ''}" placeholder="0" onchange="setCedisQty('${item.id}', this.value)" />
+              <button type="button" onclick="stepCedisQty('${item.id}', 1)">+</button>
+            </div>
+            ${admin ? `
+            <button type="button" class="icon-btn admin-only" style="width:32px;height:36px;" title="Editar producto CEDIS" onclick="openCedisItemModal('${item.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>` : ''}
+          </div>
+        </div>
+
+        ${qty > 0 && showCosts && item.price > 0 ? `
+        <div class="cedis-sub-row">
+          <span>Pedido: <strong>${fmtNum(qty)}</strong></span>
+          <span>Subtotal: <strong>${formatMoney(subtotal)}</strong></span>
+        </div>` : ''}
+      </article>
+    `;
+  }).join('');
+}
+
+function setCedisQty(itemId, rawVal) {
+  const val = Math.max(0, Math.round((parseFloat(rawVal) || 0) * 100) / 100);
+  if (val > 0) cedisOrder.quantities[itemId] = val;
+  else delete cedisOrder.quantities[itemId];
+  saveCedisOrderToCloud();
+  renderCedisAll();
+}
+
+function stepCedisQty(itemId, delta) {
+  const cur = Math.max(0, Number(cedisOrder.quantities[itemId]) || 0);
+  const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+  setCedisQty(itemId, next);
+}
+
+function onCedisDateChange(val) {
+  cedisOrder.date = val || getTodayIsoDate();
+  saveCedisOrderToCloud();
+}
+
+function clearCedisOrder() {
+  const stats = getCedisSummaryStats();
+  if (stats.orderedCount === 0) {
+    showToast('El pedido ya está en 0');
+    return;
+  }
+  if (!confirm(`¿Limpiar las ${stats.orderedCount} cantidades del pedido actual de ${state.branch} para iniciar uno nuevo?`)) return;
+  cedisOrder.quantities = {};
+  cedisOrder.date = getTodayIsoDate();
+  saveCedisOrderToCloud();
+  renderCedisAll();
+  showToast('Pedido limpiado (listo para nuevo pedido)');
+}
+
+function saveCedisEmailFromSettings(val) {
+  if (!isAdmin()) return;
+  cedisCatalog.email = String(val || '').trim();
+  saveCedisCatalogToCloud();
+  renderCedisAll();
+  showToast('Correo de CEDIS guardado');
+}
+
+function editCedisEmailPrompt() {
+  if (!isAdmin()) return;
+  const val = prompt('Escribe el correo de Gmail de CEDIS al que se envía el pedido:', cedisCatalog.email || '');
+  if (val === null) return;
+  cedisCatalog.email = val.trim();
+  saveCedisCatalogToCloud();
+  renderCedisAll();
+  showToast(cedisCatalog.email ? 'Correo CEDIS guardado' : 'Correo CEDIS borrado');
+}
+
+function copyCedisEmailOnly() {
+  if (!cedisCatalog.email) {
+    showToast(isAdmin() ? 'Configura primero el correo de CEDIS con "Editar"' : 'El Administrador aún no configura el correo de CEDIS');
+    return;
+  }
+  copyTextSilent(cedisCatalog.email);
+  showToast('Correo copiado: ' + cedisCatalog.email);
+}
+
+function copyTextSilent(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  } else {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+}
+
+/* CRUD Productos CEDIS (Solo Admin) */
+function openCedisItemModal(itemId = null) {
+  if (!isAdmin()) return;
+  const form = document.getElementById('cedisItemForm');
+  form.reset();
+  document.getElementById('cedisEditId').value = itemId || '';
+  const delBtn = document.getElementById('btnDeleteCedisItem');
+
+  if (itemId) {
+    const item = cedisCatalog.items.find(x => x.id === itemId);
+    if (!item) return;
+    document.getElementById('cedisItemModalTitle').textContent = 'Editar Producto CEDIS';
+    document.getElementById('cedisEditName').value = item.name;
+    document.getElementById('cedisEditSection').value = item.section;
+    document.getElementById('cedisEditPrice').value = item.price;
+    document.getElementById('cedisEditIsAgua').checked = Boolean(item.isAgua);
+    delBtn.classList.remove('hidden');
+  } else {
+    document.getElementById('cedisItemModalTitle').textContent = 'Agregar Producto CEDIS';
+    document.getElementById('cedisEditSection').value =
+      (activeCedisSection !== 'Todos' && activeCedisSection !== 'Solo pedidos') ? activeCedisSection : 'Carnes y Congelados';
+    document.getElementById('cedisEditPrice').value = '0';
+    document.getElementById('cedisEditIsAgua').checked = activeCedisSection === 'Aguas';
+    delBtn.classList.add('hidden');
+  }
+  document.getElementById('cedisItemModal').classList.add('open');
+}
+
+function saveCedisItemForm(e) {
+  e.preventDefault();
+  if (!isAdmin()) return;
+  const id = document.getElementById('cedisEditId').value;
+  const name = document.getElementById('cedisEditName').value.trim();
+  const section = document.getElementById('cedisEditSection').value;
+  const price = Math.max(0, parseFloat(document.getElementById('cedisEditPrice').value) || 0);
+  const isAgua = document.getElementById('cedisEditIsAgua').checked || section === 'Aguas';
+  const meta = sectionToExcelMeta(section);
+
+  if (id) {
+    const idx = cedisCatalog.items.findIndex(x => x.id === id);
+    if (idx !== -1) {
+      cedisCatalog.items[idx] = normalizeCedisItem({ ...cedisCatalog.items[idx], name, section, price, isAgua, ...meta });
+    }
+    showToast('Producto CEDIS actualizado');
+  } else {
+    cedisCatalog.items.push(normalizeCedisItem({ id: 'c_' + Date.now().toString(36), name, section, price, isAgua, ...meta }));
+    showToast('Producto agregado a lista CEDIS');
+  }
+  saveCedisCatalogToCloud();
+  closeModal('cedisItemModal');
+  renderCedisAll();
+}
+
+function deleteCedisItemFromModal() {
+  if (!isAdmin()) return;
+  const id = document.getElementById('cedisEditId').value;
+  const item = cedisCatalog.items.find(x => x.id === id);
+  if (!item) return;
+  if (!confirm(`¿Eliminar "${item.name}" de la lista de pedidos a CEDIS?`)) return;
+  cedisCatalog.items = cedisCatalog.items.filter(x => x.id !== id);
+  delete cedisOrder.quantities[id];
+  saveCedisCatalogToCloud();
+  saveCedisOrderToCloud();
+  closeModal('cedisItemModal');
+  renderCedisAll();
+  showToast('Producto eliminado de lista CEDIS');
+}
+
+function resetDefaultCedisCatalog() {
+  if (!isAdmin()) return;
+  if (!confirm('¿Restaurar la lista oficial de 157 productos y precios de CEDIS? (Tu correo de CEDIS se conservará)')) return;
+  cedisCatalog.items = DEFAULT_CEDIS_ITEMS.map(x => ({ ...x }));
+  saveCedisCatalogToCloud();
+  renderCedisAll();
+  showToast('Lista oficial CEDIS restaurada (157 productos)');
+}
+
+/* =========================================================
+   GENERADOR EXCEL FORMATO EXACTO MAÑOS (3 COLUMNAS + FÓRMULAS)
+   ========================================================= */
+function buildCedisXlsxBlob() {
+  const dateStr = formatDateDMY(cedisOrder.date || getTodayIsoDate());
+  const branchName = state.branch || 'Sucursal';
+
+  const b1Top = cedisCatalog.items.filter(i => i.excelGroup === 'B1_TOP');
+  const b1Ref = cedisCatalog.items.filter(i => i.excelGroup === 'B1_REFRIG');
+  const b1Des = cedisCatalog.items.filter(i => i.excelGroup === 'B1_DESECH');
+  const b2Main = cedisCatalog.items.filter(i => i.excelGroup === 'B2_MAIN');
+  const b3Limp = cedisCatalog.items.filter(i => i.excelGroup === 'B3_LIMP');
+  const b3Papel = cedisCatalog.items.filter(i => i.excelGroup === 'B3_PAPEL');
+  const b3Miche = cedisCatalog.items.filter(i => i.excelGroup === 'B3_MICHE');
+
+  const col1Rows = [
+    ...b1Top.map(item => ({ type: 'item', item })),
+    { type: 'section', title: 'REFRIGERADOS', style: 8 },
+    ...b1Ref.map(item => ({ type: 'item', item })),
+    { type: 'section', title: 'DESECHABLE', style: 9 },
+    ...b1Des.map(item => ({ type: 'item', item }))
+  ];
+
+  const col2Rows = b2Main.map(item => ({ type: 'item', item }));
+
+  const col3Rows = [
+    ...b3Limp.map(item => ({ type: 'item', item })),
+    { type: 'section', title: 'PAPELERIA', style: 10 },
+    ...b3Papel.map(item => ({ type: 'item', item })),
+    { type: 'section', title: 'INGR. MICHELADAS', style: 11 },
+    ...b3Miche.map(item => ({ type: 'item', item }))
+  ];
+
+  const sumRow1 = 5 + col1Rows.length;
+  const sumRow2 = 5 + col2Rows.length;
+  const sumRow3 = 5 + col3Rows.length;
+  const maxRow = Math.max(sumRow1, sumRow2, sumRow3);
+
+  let sum1 = 0, sum2 = 0, sum3 = 0;
+  col1Rows.forEach(r => { if (r.type === 'item') sum1 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
+  col2Rows.forEach(r => { if (r.type === 'item') sum2 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
+  col3Rows.forEach(r => { if (r.type === 'item') sum3 += (Number(cedisOrder.quantities[r.item.id]) || 0) * (Number(r.item.price) || 0); });
+  const grandTotal = Math.round((sum1 + sum2 + sum3) * 100) / 100;
+  sum1 = Math.round(sum1 * 100) / 100;
+  sum2 = Math.round(sum2 * 100) / 100;
+  sum3 = Math.round(sum3 * 100) / 100;
+
+  const cellStr = (ref, txt, s) => `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(txt)}</t></is></c>`;
+  const cellNum = (ref, val, s) => `<c r="${ref}" s="${s}"><v>${val}</v></c>`;
+  const cellFormula = (ref, formula, cachedVal, s) => `<c r="${ref}" s="${s}"><f>${xmlEsc(formula)}</f><v>${cachedVal}</v></c>`;
+
+  let sheet1RowsXml = '';
+  sheet1RowsXml += `<row r="1" ht="20" customHeight="1">`
+    + cellStr('A1', 'FECHA:', 1)
+    + cellStr('B1', dateStr, 1)
+    + cellStr('E1', 'SUCURSAL:', 1)
+    + cellStr('G1', branchName, 1)
+    + `</row>`;
+
+  sheet1RowsXml += `<row r="3" ht="22" customHeight="1">`
+    + cellStr('A3', 'Producto', 5)
+    + cellStr('B3', 'Pedido', 5)
+    + cellStr('C3', 'Precio ', 5)
+    + cellStr('D3', 'Producto', 5)
+    + cellStr('E3', 'Pedido', 5)
+    + cellStr('F3', 'Precio ', 5)
+    + cellStr('G3', 'Producto', 6)
+    + cellStr('H3', 'Pedido', 7)
+    + cellStr('I3', 'Precio ', 7)
+    + cellStr('J3', 'Total ', 1)
+    + cellFormula('K3', `C${sumRow1}+F${sumRow2}+I${sumRow3}`, grandTotal, 12)
+    + `</row>`;
+
+  const emitBlockCells = (entry, rNum, colP, colQ, colC, sumRow, sumVal) => {
+    if (rNum === sumRow) {
+      return cellFormula(`${colC}${rNum}`, `SUM(${colC}5:${colC}${rNum - 1})`, sumVal, 12);
+    }
+    if (!entry) return '';
+    if (entry.type === 'section') {
+      return cellStr(`${colP}${rNum}`, entry.title, entry.style)
+        + cellStr(`${colQ}${rNum}`, '', entry.style)
+        + cellStr(`${colC}${rNum}`, '', entry.style);
+    }
+    const it = entry.item;
+    const qty = Math.max(0, Number(cedisOrder.quantities[it.id]) || 0);
+    const price = Math.max(0, Number(it.price) || 0);
+    let out = cellStr(`${colP}${rNum}`, it.name, 2);
+    if (qty > 0) {
+      out += cellNum(`${colQ}${rNum}`, qty, 3);
+    } else {
+      out += cellStr(`${colQ}${rNum}`, '', 3);
+    }
+    if (price > 0) {
+      const sub = Math.round(price * qty * 100) / 100;
+      out += cellFormula(`${colC}${rNum}`, `${price}*${colQ}${rNum}`, sub, 4);
+    } else {
+      out += cellStr(`${colC}${rNum}`, '', 4);
+    }
+    return out;
+  };
+
+  for (let r = 5; r <= maxRow; r++) {
+    const idx = r - 5;
+    let cells = '';
+    cells += emitBlockCells(col1Rows[idx], r, 'A', 'B', 'C', sumRow1, sum1);
+    cells += emitBlockCells(col2Rows[idx], r, 'D', 'E', 'F', sumRow2, sum2);
+    cells += emitBlockCells(col3Rows[idx], r, 'G', 'H', 'I', sumRow3, sum3);
+    if (cells) {
+      sheet1RowsXml += `<row r="${r}">${cells}</row>`;
+    }
+  }
+
+  const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="27" customWidth="1"/>
+    <col min="2" max="2" width="10" customWidth="1"/>
+    <col min="3" max="3" width="12" customWidth="1"/>
+    <col min="4" max="4" width="25" customWidth="1"/>
+    <col min="5" max="5" width="10" customWidth="1"/>
+    <col min="6" max="6" width="12" customWidth="1"/>
+    <col min="7" max="7" width="24" customWidth="1"/>
+    <col min="8" max="8" width="10" customWidth="1"/>
+    <col min="9" max="9" width="12" customWidth="1"/>
+    <col min="10" max="10" width="9" customWidth="1"/>
+    <col min="11" max="11" width="15" customWidth="1"/>
+  </cols>
+  <sheetData>${sheet1RowsXml}</sheetData>
+</worksheet>`;
+
+  let sheet2RowsXml = `<row r="1" ht="22" customHeight="1">`
+    + cellStr('A1', `PEDIDO CEDIS - ${branchName.toUpperCase()}`, 1)
+    + cellStr('D1', 'FECHA:', 1)
+    + cellStr('E1', dateStr, 1)
+    + `</row>`;
+  sheet2RowsXml += `<row r="3" ht="22" customHeight="1">`
+    + cellStr('A3', 'Sección', 5)
+    + cellStr('B3', 'Producto', 5)
+    + cellStr('C3', 'Pedido', 5)
+    + cellStr('D3', 'Precio Unit. ($)', 5)
+    + cellStr('E3', 'Subtotal ($)', 5)
+    + `</row>`;
+
+  let r2 = 4;
+  cedisCatalog.items.forEach(it => {
+    const qty = Math.max(0, Number(cedisOrder.quantities[it.id]) || 0);
+    if (qty <= 0) return;
+    const price = Math.max(0, Number(it.price) || 0);
+    const sub = Math.round(qty * price * 100) / 100;
+    sheet2RowsXml += `<row r="${r2}">`
+      + cellStr(`A${r2}`, it.section, 2)
+      + cellStr(`B${r2}`, it.name, 2)
+      + cellNum(`C${r2}`, qty, 3)
+      + cellNum(`D${r2}`, price, 4)
+      + cellFormula(`E${r2}`, `C${r2}*D${r2}`, sub, 4)
+      + `</row>`;
+    r2++;
+  });
+
+  if (r2 > 4) {
+    sheet2RowsXml += `<row r="${r2}">`
+      + cellStr(`A${r2}`, 'TOTAL PEDIDO', 12)
+      + cellStr(`B${r2}`, '', 12)
+      + cellFormula(`C${r2}`, `SUM(C4:C${r2 - 1})`, getCedisSummaryStats().totalUnits, 1)
+      + cellStr(`D${r2}`, '', 12)
+      + cellFormula(`E${r2}`, `SUM(E4:E${r2 - 1})`, grandTotal, 12)
+      + `</row>`;
+  }
+
+  const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="22" customWidth="1"/>
+    <col min="2" max="2" width="28" customWidth="1"/>
+    <col min="3" max="3" width="12" customWidth="1"/>
+    <col min="4" max="4" width="16" customWidth="1"/>
+    <col min="5" max="5" width="16" customWidth="1"/>
+  </cols>
+  <sheetData>${sheet2RowsXml}</sheetData>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="1">
+    <numFmt numFmtId="164" formatCode="$#,##0.00"/>
+  </numFmts>
+  <fonts count="4">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF111827"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="12"/><color rgb="FF111827"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="10">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF92D050"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFC000"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF8FAADC"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFC0504D"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFA9D08E"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD1D5DB"/></left>
+      <right style="thin"><color rgb="FFD1D5DB"/></right>
+      <top style="thin"><color rgb="FFD1D5DB"/></top>
+      <bottom style="thin"><color rgb="FFD1D5DB"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="13">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="1" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="MAÑOS" sheetId="1" r:id="rId1"/>
+    <sheet name="Solo_Pedido" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`;
+
+  const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+  return buildZipStore([
+    { name: '[Content_Types].xml', content: contentTypesXml },
+    { name: '_rels/.rels', content: rootRelsXml },
+    { name: 'xl/workbook.xml', content: workbookXml },
+    { name: 'xl/_rels/workbook.xml.rels', content: wbRelsXml },
+    { name: 'xl/styles.xml', content: stylesXml },
+    { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
+    { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml }
+  ]);
+}
+
+/* Enviar Excel de Pedido a CEDIS (Android Share -> Gmail + respaldo en Documentos) */
+async function sendCedisOrderExcel() {
+  const stats = getCedisSummaryStats();
+  if (stats.orderedCount === 0) {
+    showToast('Agrega al menos 1 producto al pedido antes de generar el Excel.');
+    return;
+  }
+
+  const blob = buildCedisXlsxBlob();
+  const branchClean = (state.branch || 'SUCURSAL').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  const dateSlug = formatDateFilenameES(cedisOrder.date || getTodayIsoDate());
+  const dateDMY = formatDateDMY(cedisOrder.date || getTodayIsoDate());
+  const filename = `LISTA_${branchClean}_COSTOS_${dateSlug}.xlsx`;
+  const subject = `Pedido CEDIS - ${state.branch} - ${dateDMY}`;
+
+  if (cedisCatalog.email) {
+    copyTextSilent(cedisCatalog.email);
+  }
+
+  const bodyLines = [
+    `Pedido CEDIS - Hamburguesas Tancítaro`,
+    `Sucursal: ${state.branch}`,
+    `Fecha: ${dateDMY}`,
+    `Artículos solicitados: ${stats.orderedCount} (${fmtNum(stats.totalUnits)} unidades)`,
+    canSeeCosts() ? `Total estimado: ${formatMoney(stats.totalCost)}` : '',
+    cedisCatalog.email ? `Enviar a: ${cedisCatalog.email}` : '',
+    `Elaboró: ${currentUser ? currentUser.name : 'Equipo'}`
+  ].filter(Boolean).join('\n');
+
+  const cap = window.Capacitor;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const plugins = cap && cap.Plugins ? cap.Plugins : {};
+
+  if (isNative && plugins.Filesystem) {
+    try {
+      const base64 = await blobToBase64(blob);
+      try {
+        await plugins.Filesystem.writeFile({
+          path: 'Inventarios_Tancitaro/Pedidos_CEDIS/' + filename,
+          data: base64,
+          directory: 'DOCUMENTS',
+          recursive: true
+        });
+      } catch (docErr) { console.warn('DOCUMENTS write skipped:', docErr); }
+
+      await plugins.Filesystem.writeFile({
+        path: filename,
+        data: base64,
+        directory: 'CACHE',
+        recursive: true
+      });
+
+      const uriRes = await plugins.Filesystem.getUri({
+        path: filename,
+        directory: 'CACHE'
+      });
+
+      showToast(cedisCatalog.email
+        ? `Correo copiado (${cedisCatalog.email}). Selecciona Gmail para enviar.`
+        : `Excel guardado. Selecciona Gmail en el menú para adjuntarlo.`);
+
+      if (plugins.Share && uriRes && uriRes.uri) {
+        try {
+          await plugins.Share.share({
+            title: subject,
+            text: bodyLines,
+            files: [uriRes.uri],
+            dialogTitle: 'Enviar Pedido CEDIS por Gmail'
+          });
+        } catch (e1) {
+          try {
+            await plugins.Share.share({
+              title: subject,
+              text: bodyLines,
+              url: uriRes.uri,
+              dialogTitle: 'Enviar Pedido CEDIS por Gmail'
+            });
+          } catch (e2) { console.log('Share cancelado:', e2); }
+        }
+      }
+      return;
+    } catch (err) {
+      console.error('Error exportando pedido CEDIS en Android:', err);
+      showToast('Error al generar el Excel en el teléfono.');
+      return;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+
+  showToast(cedisCatalog.email
+    ? `Excel descargado y correo copiado (${cedisCatalog.email}). Adjúntalo en Gmail.`
+    : `Excel descargado: ${filename}`);
+}
+
+function getAguaShortCode(name) {
+  const clean = String(name || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  const flavor = clean.replace(/^aguas?\s+(de\s+)?/i, '').trim() || clean;
+  return (flavor.charAt(0) || 'A').toUpperCase();
+}
+
+/* Enviar Pedido de Aguas al grupo de WhatsApp */
+function sendAguasWhatsApp() {
+  const aguasOrdered = cedisCatalog.items
+    .filter(item => item.isAgua && (Number(cedisOrder.quantities[item.id]) || 0) > 0)
+    .map(item => ({ name: item.name, code: getAguaShortCode(item.name), qty: Number(cedisOrder.quantities[item.id]) || 0 }));
+
+  if (!aguasOrdered.length) {
+    showToast('No hay aguas con cantidad mayor a 0 en el pedido actual.');
+    setCedisSection('Aguas');
+    return;
+  }
+
+  const lines = [
+    String(state.branch || 'Sucursal').trim(),
+    ...aguasOrdered.map(a => `${a.code} - ${fmtNum(a.qty)}`)
+  ];
+  const msg = lines.join('\n');
+
+  copyTextSilent(msg);
+
+  const cap = window.Capacitor;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const plugins = cap && cap.Plugins ? cap.Plugins : {};
+
+  if (isNative && plugins.Share) {
+    plugins.Share.share({
+      title: `Pedido de Aguas - ${state.branch}`,
+      text: msg,
+      dialogTitle: 'Enviar Pedido de Aguas por WhatsApp'
+    }).catch(() => showToast('Pedido de aguas copiado al portapapeles'));
+    return;
+  }
+
+  showToast('Pedido de aguas copiado. Abriendo WhatsApp...');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
 // Boot application cleanly on both Web and Android Capacitor WebView
 function bootApp() {
   loadInitialLocalData();
+  loadCedisLocalData();
   renderLoginUsers();
   applyBranding();
 

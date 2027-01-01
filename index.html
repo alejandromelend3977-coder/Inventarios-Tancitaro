@@ -1242,6 +1242,97 @@
 
     .cedis-sub-row strong { color: var(--green-dark); font-size: 13px; }
 
+    /* Catálogo propio / sucursal temporal (Feria) */
+    .cedis-mode-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cedis-mode-banner.custom {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .cedis-mode-banner .banner-btn {
+      border: none;
+      background: #1D4ED8;
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cedis-mode-banner.custom .banner-btn {
+      background: #D97706;
+    }
+
+    .archived-badge {
+      background: #E5E7EB;
+      color: #4B5563;
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .picker-list {
+      max-height: 46vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 10px;
+      margin-bottom: 12px;
+      background: #F9FAFB;
+    }
+
+    .picker-sec-head {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--red);
+      padding: 9px 2px 4px;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .picker-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 2px;
+      border-bottom: 1px solid #EFEFEF;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .picker-item-row:last-child { border-bottom: none; }
+
+    .picker-item-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--red);
+      flex-shrink: 0;
+    }
+
+
 
   </style>
 </head>
@@ -1349,6 +1440,11 @@
       <div class="branch-bar">
         <label for="cedisBranchSelect">Sucursal:</label>
         <select id="cedisBranchSelect" onchange="switchBranch(this.value)"></select>
+      </div>
+
+      <div class="cedis-mode-banner" id="cedisModeBanner">
+        <span id="cedisModeText">Catálogo general CEDIS (157 productos)</span>
+        <button type="button" class="banner-btn admin-only" onclick="openCedisBranchPickerModal()">Personalizar lista</button>
       </div>
 
       <div class="kpi-grid">
@@ -1544,12 +1640,21 @@
       <!-- Configuración Pedidos CEDIS (Solo Admin) -->
       <div class="panel admin-only">
         <div class="panel-title">Pedidos a CEDIS (Gmail y Catálogo)</div>
-        <p class="panel-desc">Configura el correo de CEDIS que se copia automáticamente al enviar tu Excel. Se sincroniza con todos los celulares.</p>
+        <p class="panel-desc">Configura el correo de CEDIS o activa un <strong>catálogo reducido independiente</strong> para sucursales temporales (como una Feria) sin afectar a las demás sucursales.</p>
         <div class="form-group">
           <label for="cfgCedisEmail">Correo de Gmail de CEDIS</label>
           <input type="email" id="cfgCedisEmail" placeholder="Ej. pedidos.cedis@gmail.com" onchange="saveCedisEmailFromSettings(this.value)" />
         </div>
-        <button class="btn btn-secondary" type="button" onclick="resetDefaultCedisCatalog()">Restaurar lista oficial CEDIS (157 productos)</button>
+        <div class="sub-section" style="margin-bottom:10px;">
+          <div class="sub-section-title" id="cfgCedisBranchTitle">Catálogo de Pedidos: Sucursal Activa</div>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);" id="cfgCedisBranchDesc">Usando catálogo general compartido.</p>
+          <div class="stack-gap">
+            <button class="btn btn-primary" type="button" onclick="openCedisBranchPickerModal()">Elegir / Reducir Productos CEDIS de esta Sucursal</button>
+            <button class="btn btn-secondary" type="button" onclick="syncCedisItemsToBranchInventory()">Copiar esta lista al Inventario de la Sucursal</button>
+            <button class="btn btn-warning hidden" id="btnDisableCustomCedis" type="button" onclick="disableCustomCedisForBranch()">Volver a usar Catálogo General (157 productos)</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary" type="button" onclick="resetDefaultCedisCatalog()">Restaurar catálogo general oficial (157 productos)</button>
       </div>
 
       <!-- Catálogo en Excel (Solo Admin) -->
@@ -1843,6 +1948,30 @@ const firebaseConfig = {
     </div>
   </div>
 
+    <!-- Modal: Personalizar Catálogo CEDIS por Sucursal (Feria / Temporal) -->
+  <div class="modal-backdrop" id="cedisBranchPickerModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="pickerModalTitle">Catálogo Propio de Sucursal</h3>
+        <button class="modal-close" type="button" onclick="closeModal('cedisBranchPickerModal')">&times;</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">
+        Marca únicamente los productos que manejará <strong id="pickerBranchNameLbl">esta sucursal</strong> en sus pedidos a CEDIS. Esto <strong>no modifica</strong> a las demás sucursales. Luego podrás agregar productos exclusivos con <em>+ Producto CEDIS</em>.
+      </p>
+      <div class="search-box" style="margin-bottom:8px;">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="pickerSearchInput" type="search" placeholder="Filtrar productos..." oninput="renderCedisPickerList()" />
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-secondary" type="button" style="padding:8px;font-size:12.5px;" onclick="setAllPickerItems(false)">Desmarcar todos (0)</button>
+        <button class="btn btn-secondary" type="button" style="padding:8px;font-size:12.5px;" onclick="setAllPickerItems(true)">Marcar todos</button>
+      </div>
+      <div class="picker-list" id="cedisPickerList"></div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:10px;text-align:center;" id="pickerCountLabel">0 productos seleccionados</div>
+      <button class="btn btn-primary" type="button" onclick="saveCedisBranchPicker()">Guardar Catálogo Propio de esta Sucursal</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -1935,6 +2064,7 @@ function defaultSamples() {
 
 let appConfig = {
   branches: defaultBranches(),
+  archivedBranches: [],
   users: defaultUsers(),
   customLogo: '',
   showCostsToCapturista: false
@@ -1965,11 +2095,18 @@ function canSeeCosts() {
   return isAdmin() || Boolean(appConfig.showCostsToCapturista);
 }
 
+function getActiveBranches() {
+  const archived = Array.isArray(appConfig.archivedBranches) ? appConfig.archivedBranches : [];
+  const active = appConfig.branches.filter(b => !archived.includes(b));
+  return active.length ? active : appConfig.branches.slice();
+}
+
 function getAllowedBranches() {
+  const active = getActiveBranches();
   if (!currentUser || isAdmin() || currentUser.branch === 'Todas') {
-    return appConfig.branches.slice();
+    return active;
   }
-  if (appConfig.branches.includes(currentUser.branch)) {
+  if (active.includes(currentUser.branch)) {
     return [currentUser.branch];
   }
   return [currentUser.branch];
@@ -2034,6 +2171,7 @@ function loadInitialLocalData() {
     if (rawCfg) {
       const parsed = JSON.parse(rawCfg);
       if (Array.isArray(parsed.branches) && parsed.branches.length) appConfig.branches = parsed.branches;
+      if (Array.isArray(parsed.archivedBranches)) appConfig.archivedBranches = parsed.archivedBranches;
       if (Array.isArray(parsed.users) && parsed.users.length) appConfig.users = parsed.users;
       if (parsed.customLogo !== undefined) appConfig.customLogo = parsed.customLogo;
       if (parsed.showCostsToCapturista !== undefined) appConfig.showCostsToCapturista = Boolean(parsed.showCostsToCapturista);
@@ -2165,6 +2303,7 @@ function initFirebaseIfConfigured() {
     attachConfigListener();
     attachBranchListener();
     attachCedisCatalogListener();
+    attachCedisBranchCatalogListener();
     attachCedisOrderListener();
     return true;
   } catch (err) {
@@ -2185,6 +2324,7 @@ function attachConfigListener() {
     if (snap.exists) {
       const d = snap.data() || {};
       if (Array.isArray(d.branches) && d.branches.length) appConfig.branches = d.branches;
+      if (Array.isArray(d.archivedBranches)) appConfig.archivedBranches = d.archivedBranches;
       if (Array.isArray(d.users) && d.users.length) appConfig.users = d.users;
       if (d.customLogo !== undefined) appConfig.customLogo = d.customLogo;
       if (d.showCostsToCapturista !== undefined) appConfig.showCostsToCapturista = Boolean(d.showCostsToCapturista);
@@ -2226,6 +2366,7 @@ function saveConfigToCloud() {
   if (!fbDb) return Promise.resolve();
   return fbDb.collection('tancitaro_config').doc('main').set({
     branches: appConfig.branches,
+    archivedBranches: Array.isArray(appConfig.archivedBranches) ? appConfig.archivedBranches : [],
     users: appConfig.users,
     customLogo: appConfig.customLogo || '',
     showCostsToCapturista: Boolean(appConfig.showCostsToCapturista),
@@ -2454,6 +2595,7 @@ function disconnectFirebase() {
   if (unsubConfig) { unsubConfig(); unsubConfig = null; }
   if (unsubItems) { unsubItems(); unsubItems = null; }
   if (unsubCedisCat) { unsubCedisCat(); unsubCedisCat = null; }
+  if (unsubCedisBranchCat) { unsubCedisBranchCat(); unsubCedisBranchCat = null; }
   if (unsubCedisOrder) { unsubCedisOrder(); unsubCedisOrder = null; }
   fbDb = null;
   fbConnected = false;
@@ -2513,9 +2655,11 @@ function handleLoginSubmit(e) {
   // Load branch data
   const cached = loadBranchLocal(state.branch, state.month);
   state.products = cached !== null ? cached : [];
+  loadCedisBranchCatalogLocal(state.branch);
   loadCedisOrderLocal(state.branch);
   if (fbConnected) {
     attachBranchListener();
+    attachCedisBranchCatalogListener();
     attachCedisOrderListener();
   }
 
@@ -2583,23 +2727,31 @@ function renderBranchSelectors() {
     cedisSel.disabled = allowed.length <= 1;
   }
 
-  // Admin branch management list
+  // Admin branch management list (con Archivar/Reactivar para sucursales temporales como Feria)
   const listEl = document.getElementById('branchesManageList');
   if (listEl) {
-    listEl.innerHTML = appConfig.branches.map(b => `
-      <div class="item-list-row">
+    const archived = Array.isArray(appConfig.archivedBranches) ? appConfig.archivedBranches : [];
+    const activeCount = appConfig.branches.filter(x => !archived.includes(x)).length;
+    listEl.innerHTML = appConfig.branches.map(b => {
+      const isArch = archived.includes(b);
+      return `
+      <div class="item-list-row" style="${isArch ? 'opacity:0.7;' : ''}">
         <div>
           <strong>${escapeHtml(b)}</strong>
-          ${b === state.branch ? ' <span class="cat-badge" style="margin-left:4px;">Activa</span>' : ''}
+          ${b === state.branch && !isArch ? ' <span class="cat-badge" style="margin-left:4px;">Activa</span>' : ''}
+          ${isArch ? '<span class="archived-badge">Archivada</span>' : ''}
         </div>
         <div class="icon-actions">
-          ${b !== state.branch ? `<button type="button" class="btn-sum-entry" style="background:#374151;" onclick="switchBranch('${escapeAttr(b)}')">Abrir</button>` : ''}
+          ${!isArch && b !== state.branch ? `<button type="button" class="btn-sum-entry" style="background:#374151;" onclick="switchBranch('${escapeAttr(b)}')">Abrir</button>` : ''}
+          ${isArch
+            ? `<button type="button" class="btn-sum-entry" style="background:#059669;" onclick="toggleArchiveBranch('${escapeAttr(b)}')">Reactivar</button>`
+            : (activeCount > 1 ? `<button type="button" class="btn-sum-entry" style="background:#6B7280;" onclick="toggleArchiveBranch('${escapeAttr(b)}')">Archivar</button>` : '')}
           ${appConfig.branches.length > 1 ? `<button type="button" class="icon-btn danger" title="Eliminar sucursal" onclick="deleteBranch('${escapeAttr(b)}')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
           </button>` : ''}
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 }
 
@@ -2618,9 +2770,11 @@ function switchBranch(newBranch) {
   const cached = loadBranchLocal(state.branch, state.month);
   state.products = cached !== null ? cached : [];
 
+  loadCedisBranchCatalogLocal(state.branch);
   loadCedisOrderLocal(state.branch);
   if (fbConnected) {
     attachBranchListener();
+    attachCedisBranchCatalogListener();
     attachCedisOrderListener();
   }
   renderAll();
@@ -2656,6 +2810,45 @@ function addBranchFromInput() {
   showToast('Sucursal agregada: ' + name);
 }
 
+function toggleArchiveBranch(name) {
+  if (!isAdmin()) return;
+  if (!Array.isArray(appConfig.archivedBranches)) appConfig.archivedBranches = [];
+  const isArch = appConfig.archivedBranches.includes(name);
+  if (isArch) {
+    appConfig.archivedBranches = appConfig.archivedBranches.filter(b => b !== name);
+    saveConfigToCloud();
+    renderAll();
+    showToast(`Sucursal "${name}" reactivada`);
+    return;
+  }
+  const activeCount = appConfig.branches.filter(b => !appConfig.archivedBranches.includes(b)).length;
+  if (activeCount <= 1) {
+    showToast('Debe quedar al menos una sucursal activa.');
+    return;
+  }
+  if (!confirm(`¿Archivar "${name}"?
+
+• Se ocultará de la lista activa (ideal al terminar una feria temporal).
+• Sus datos e historial se conservan seguros en Firebase y puedes reactivarla cuando quieras.`)) return;
+  appConfig.archivedBranches.push(name);
+  if (state.branch === name) {
+    state.branch = getActiveBranches()[0];
+    saveSessionLocal();
+    const cached = loadBranchLocal(state.branch, state.month);
+    state.products = cached !== null ? cached : [];
+    loadCedisBranchCatalogLocal(state.branch);
+    loadCedisOrderLocal(state.branch);
+    if (fbConnected) {
+      attachBranchListener();
+      attachCedisBranchCatalogListener();
+      attachCedisOrderListener();
+    }
+  }
+  saveConfigToCloud();
+  renderAll();
+  showToast(`Sucursal "${name}" archivada (datos conservados)`);
+}
+
 function deleteBranch(name) {
   if (!isAdmin()) return;
   if (appConfig.branches.length <= 1) {
@@ -2664,12 +2857,21 @@ function deleteBranch(name) {
   }
   if (!confirm(`¿Quitar la sucursal "${name}" de la lista?`)) return;
   appConfig.branches = appConfig.branches.filter(b => b !== name);
+  if (Array.isArray(appConfig.archivedBranches)) {
+    appConfig.archivedBranches = appConfig.archivedBranches.filter(b => b !== name);
+  }
   if (state.branch === name) {
-    state.branch = appConfig.branches[0];
+    state.branch = getActiveBranches()[0];
     saveSessionLocal();
     const cached = loadBranchLocal(state.branch, state.month);
     state.products = cached !== null ? cached : [];
-    if (fbConnected) attachBranchListener();
+    loadCedisBranchCatalogLocal(state.branch);
+    loadCedisOrderLocal(state.branch);
+    if (fbConnected) {
+      attachBranchListener();
+      attachCedisBranchCatalogListener();
+      attachCedisOrderListener();
+    }
   }
   saveConfigToCloud();
   renderAll();
@@ -4327,6 +4529,25 @@ let cedisCatalog = {
   items: DEFAULT_CEDIS_ITEMS.map(x => ({ ...x }))
 };
 
+// Catálogo CEDIS independiente opcional por sucursal (ideal para Feria / temporal)
+let cedisBranchCatalog = {
+  branch: 'Madrazo',
+  enabled: false,
+  items: []
+};
+
+function cedisBranchCatLocalKey(branch) {
+  return `tancitaro_cedis_branch_cat_v1__${branchSlug(branch)}`;
+}
+
+function isBranchUsingCustomCedis() {
+  return Boolean(cedisBranchCatalog && cedisBranchCatalog.enabled && cedisBranchCatalog.branch === state.branch);
+}
+
+function getActiveCedisItems() {
+  return isBranchUsingCustomCedis() ? cedisBranchCatalog.items : cedisCatalog.items;
+}
+
 function backfillMissingCedisPrices(itemsList) {
   const defaultMap = {};
   DEFAULT_CEDIS_ITEMS.forEach(d => { if (d.price > 0) defaultMap[d.id] = d.price; });
@@ -4352,6 +4573,7 @@ let cedisOrder = {
 
 let activeCedisSection = 'Todos';
 let unsubCedisCat = null;
+let unsubCedisBranchCat = null;
 let unsubCedisOrder = null;
 
 function normalizeCedisItem(item) {
@@ -4371,6 +4593,28 @@ function saveCedisCatalogLocal() {
   try {
     localStorage.setItem(CEDIS_CAT_STORAGE_KEY, JSON.stringify(cedisCatalog));
   } catch (e) {}
+}
+
+function saveCedisBranchCatalogLocal(branch = state.branch) {
+  try {
+    localStorage.setItem(cedisBranchCatLocalKey(branch), JSON.stringify(cedisBranchCatalog));
+  } catch (e) {}
+}
+
+function loadCedisBranchCatalogLocal(branch = state.branch) {
+  try {
+    const raw = localStorage.getItem(cedisBranchCatLocalKey(branch));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      cedisBranchCatalog = {
+        branch,
+        enabled: Boolean(parsed.enabled),
+        items: Array.isArray(parsed.items) ? parsed.items.map(normalizeCedisItem) : []
+      };
+      return;
+    }
+  } catch (e) {}
+  cedisBranchCatalog = { branch, enabled: false, items: [] };
 }
 
 function saveCedisOrderLocal(branch = state.branch) {
@@ -4422,6 +4666,7 @@ function loadCedisLocalData() {
       }
     }
   } catch (e) {}
+  loadCedisBranchCatalogLocal(state.branch);
   loadCedisOrderLocal(state.branch);
 }
 
@@ -4466,6 +4711,43 @@ function saveCedisCatalogToCloud() {
     updatedAt: Date.now(),
     updatedBy: currentUser ? currentUser.name : 'Sistema'
   }, { merge: true }).catch(err => console.error('Error guardando catálogo CEDIS:', err));
+}
+
+function attachCedisBranchCatalogListener() {
+  if (unsubCedisBranchCat) { unsubCedisBranchCat(); unsubCedisBranchCat = null; }
+  if (!fbDb) return;
+
+  const targetBranch = state.branch;
+  const ref = fbDb.collection('tancitaro_config').doc('cedis_catalog_' + branchSlug(targetBranch));
+  unsubCedisBranchCat = ref.onSnapshot((snap) => {
+    if (targetBranch !== state.branch) return;
+    if (snap.exists) {
+      const d = snap.data() || {};
+      cedisBranchCatalog = {
+        branch: targetBranch,
+        enabled: Boolean(d.enabled),
+        items: Array.isArray(d.items) ? d.items.map(normalizeCedisItem) : []
+      };
+      saveCedisBranchCatalogLocal(targetBranch);
+    } else {
+      cedisBranchCatalog = { branch: targetBranch, enabled: false, items: [] };
+      saveCedisBranchCatalogLocal(targetBranch);
+    }
+    renderCedisAll();
+  }, (err) => console.error('CEDIS branch catalog listener error:', err));
+}
+
+function saveCedisBranchCatalogToCloud(branch = state.branch) {
+  cedisBranchCatalog.branch = branch;
+  saveCedisBranchCatalogLocal(branch);
+  if (!fbDb) return Promise.resolve();
+  return fbDb.collection('tancitaro_config').doc('cedis_catalog_' + branchSlug(branch)).set({
+    branch,
+    enabled: Boolean(cedisBranchCatalog.enabled),
+    items: cedisBranchCatalog.items,
+    updatedAt: Date.now(),
+    updatedBy: currentUser ? currentUser.name : 'Admin'
+  }).catch(err => console.error('Error guardando catálogo CEDIS propio:', err));
 }
 
 function attachCedisOrderListener() {
@@ -4571,13 +4853,14 @@ function findMatchingInventoryStock(cedisName) {
 }
 
 function getCedisSummaryStats() {
+  const activeItems = getActiveCedisItems();
   let orderedCount = 0;
   let totalUnits = 0;
   let totalCost = 0;
   let aguasCount = 0;
   let aguasUnits = 0;
 
-  cedisCatalog.items.forEach(item => {
+  activeItems.forEach(item => {
     const qty = Math.max(0, Number(cedisOrder.quantities[item.id]) || 0);
     if (qty > 0) {
       orderedCount++;
@@ -4594,6 +4877,8 @@ function getCedisSummaryStats() {
 }
 
 function renderCedisAll() {
+  const activeItems = getActiveCedisItems();
+  const isCustom = isBranchUsingCustomCedis();
   const stats = getCedisSummaryStats();
 
   const badge = document.getElementById('navPedidosBadge');
@@ -4601,6 +4886,27 @@ function renderCedisAll() {
     badge.textContent = String(stats.orderedCount);
     badge.classList.toggle('hidden', stats.orderedCount === 0);
   }
+
+  // Banner de modo de catálogo en Pedidos y Gestión
+  const modeBanner = document.getElementById('cedisModeBanner');
+  const modeText = document.getElementById('cedisModeText');
+  if (modeBanner && modeText) {
+    modeBanner.classList.toggle('custom', isCustom);
+    modeText.textContent = isCustom
+      ? `Catálogo propio de ${state.branch} (${activeItems.length} productos · independiente)`
+      : `Catálogo general CEDIS (${activeItems.length} productos)`;
+  }
+
+  const cfgTitle = document.getElementById('cfgCedisBranchTitle');
+  const cfgDesc = document.getElementById('cfgCedisBranchDesc');
+  const btnDisable = document.getElementById('btnDisableCustomCedis');
+  if (cfgTitle) cfgTitle.textContent = `Catálogo de Pedidos: ${state.branch}`;
+  if (cfgDesc) {
+    cfgDesc.textContent = isCustom
+      ? `Esta sucursal usa su propio catálogo reducido (${activeItems.length} productos). Los cambios aquí no afectan a Madrazo ni a otras sucursales.`
+      : `Usando el catálogo general compartido (${cedisCatalog.items.length} productos). Si es una sucursal temporal o de feria, personaliza su lista aquí.`;
+  }
+  if (btnDisable) btnDisable.classList.toggle('hidden', !isCustom);
 
   const cfgEmail = document.getElementById('cfgCedisEmail');
   if (cfgEmail && document.activeElement !== cfgEmail) cfgEmail.value = cedisCatalog.email || '';
@@ -4633,7 +4939,7 @@ function renderCedisAll() {
   if (lastEd) {
     lastEd.textContent = cedisOrder.updatedBy
       ? `Editado por ${cedisOrder.updatedBy}${cedisOrder.updatedAt ? ' · ' + fmtTimeShort(cedisOrder.updatedAt) : ''}`
-      : `${cedisCatalog.items.length} productos en formato CEDIS`;
+      : `${activeItems.length} productos en lista de ${state.branch}`;
   }
 
   renderCedisSectionChips(stats.orderedCount);
@@ -4643,12 +4949,13 @@ function renderCedisAll() {
 function renderCedisSectionChips(orderedCount) {
   const wrap = document.getElementById('cedisSectionChips');
   if (!wrap) return;
+  const activeItems = getActiveCedisItems();
   const orderOfSections = [
     'Todos', 'Solo pedidos', 'Aguas', 'Carnes y Congelados', 'Verduras',
     'Refrigerados', 'Desechable', 'Pan y Abarrotes', 'Bebidas y Frappes',
     'Limpieza', 'Papelería', 'Micheladas'
   ];
-  const existing = new Set(cedisCatalog.items.map(x => x.section));
+  const existing = new Set(activeItems.map(x => x.section));
   const chips = orderOfSections.filter(s => s === 'Todos' || s === 'Solo pedidos' || existing.has(s));
   existing.forEach(s => { if (!chips.includes(s)) chips.push(s); });
 
@@ -4669,8 +4976,9 @@ function renderCedisList() {
   const container = document.getElementById('cedisList');
   if (!container) return;
 
+  const activeItems = getActiveCedisItems();
   const q = (document.getElementById('cedisSearchInput')?.value || '').trim().toLowerCase();
-  const filtered = cedisCatalog.items.filter(item => {
+  const filtered = activeItems.filter(item => {
     const qty = Math.max(0, Number(cedisOrder.quantities[item.id]) || 0);
     if (activeCedisSection === 'Solo pedidos' && qty <= 0) return false;
     if (activeCedisSection === 'Aguas' && !item.isAgua && item.section !== 'Aguas') return false;
@@ -4680,10 +4988,13 @@ function renderCedisList() {
   });
 
   if (!filtered.length) {
+    const msgEmpty = activeItems.length === 0
+      ? `Esta sucursal aún no tiene productos en su lista propia. Toca <strong>Personalizar lista</strong> o <strong>+ Producto CEDIS</strong>.`
+      : (activeCedisSection === 'Solo pedidos' ? 'Toca "Todos" o elige una sección para capturar cantidades.' : 'Prueba con otro nombre o cambia la sección.');
     container.innerHTML = `
       <div class="empty-state">
-        <h4>${activeCedisSection === 'Solo pedidos' ? 'Todavía no agregas productos al pedido' : 'Sin coincidencias'}</h4>
-        <p style="margin:0;">${activeCedisSection === 'Solo pedidos' ? 'Toca "Todos" o elige una sección para capturar cantidades.' : 'Prueba con otro nombre o cambia la sección.'}</p>
+        <h4>${activeCedisSection === 'Solo pedidos' ? 'Todavía no agregas productos al pedido' : 'Sin productos para mostrar'}</h4>
+        <p style="margin:0;">${msgEmpty}</p>
       </div>`;
     return;
   }
@@ -4807,25 +5118,208 @@ function copyTextSilent(text) {
   }
 }
 
-/* CRUD Productos CEDIS (Solo Admin) */
+/* =========================================================
+   SELECTOR DE CATÁLOGO PROPIO POR SUCURSAL (FERIA / TEMPORAL)
+   ========================================================= */
+let pickerSelectedIds = new Set();
+let pickerAllCandidates = [];
+
+function openCedisBranchPickerModal() {
+  if (!isAdmin()) return;
+
+  // Combinar catálogo general + cualquier producto exclusivo que ya tenga esta sucursal
+  const map = new Map();
+  cedisCatalog.items.forEach(it => map.set(it.id, normalizeCedisItem(it)));
+  if (isBranchUsingCustomCedis()) {
+    cedisBranchCatalog.items.forEach(it => map.set(it.id, normalizeCedisItem(it)));
+    pickerSelectedIds = new Set(cedisBranchCatalog.items.map(x => x.id));
+  } else {
+    // Al personalizar por primera vez, iniciar desmarcado para elegir solo los productos reducidos de la feria
+    pickerSelectedIds = new Set();
+  }
+  pickerAllCandidates = Array.from(map.values());
+
+  document.getElementById('pickerModalTitle').textContent = `Catálogo de Pedidos: ${state.branch}`;
+  document.getElementById('pickerBranchNameLbl').textContent = state.branch;
+  document.getElementById('pickerSearchInput').value = '';
+  renderCedisPickerList();
+  document.getElementById('cedisBranchPickerModal').classList.add('open');
+}
+
+function renderCedisPickerList() {
+  const wrap = document.getElementById('cedisPickerList');
+  if (!wrap) return;
+  const q = (document.getElementById('pickerSearchInput')?.value || '').trim().toLowerCase();
+
+  const filtered = pickerAllCandidates.filter(it =>
+    !q || it.name.toLowerCase().includes(q) || it.section.toLowerCase().includes(q)
+  );
+
+  // Agrupar por sección preservando el orden natural
+  const groups = new Map();
+  filtered.forEach(it => {
+    if (!groups.has(it.section)) groups.set(it.section, []);
+    groups.get(it.section).push(it);
+  });
+
+  if (!filtered.length) {
+    wrap.innerHTML = `<p style="text-align:center;color:var(--muted);padding:16px 0;margin:0;">Sin coincidencias</p>`;
+  } else {
+    let htmlOut = '';
+    groups.forEach((arr, sec) => {
+      htmlOut += `<div class="picker-sec-head">${escapeHtml(sec)}</div>`;
+      arr.forEach(it => {
+        const checked = pickerSelectedIds.has(it.id) ? 'checked' : '';
+        htmlOut += `
+          <label class="picker-item-row">
+            <span>${escapeHtml(it.name)}</span>
+            <input type="checkbox" ${checked} onchange="togglePickerItem('${escapeAttr(it.id)}', this.checked)" />
+          </label>`;
+      });
+    });
+    wrap.innerHTML = htmlOut;
+  }
+
+  const lbl = document.getElementById('pickerCountLabel');
+  if (lbl) lbl.textContent = `${pickerSelectedIds.size} producto${pickerSelectedIds.size === 1 ? '' : 's'} seleccionado${pickerSelectedIds.size === 1 ? '' : 's'}`;
+}
+
+function togglePickerItem(id, checked) {
+  if (checked) pickerSelectedIds.add(id);
+  else pickerSelectedIds.delete(id);
+  const lbl = document.getElementById('pickerCountLabel');
+  if (lbl) lbl.textContent = `${pickerSelectedIds.size} producto${pickerSelectedIds.size === 1 ? '' : 's'} seleccionado${pickerSelectedIds.size === 1 ? '' : 's'}`;
+}
+
+function setAllPickerItems(checked) {
+  if (checked) {
+    pickerAllCandidates.forEach(it => pickerSelectedIds.add(it.id));
+  } else {
+    pickerSelectedIds.clear();
+  }
+  renderCedisPickerList();
+}
+
+function saveCedisBranchPicker() {
+  if (!isAdmin()) return;
+  const chosen = pickerAllCandidates.filter(it => pickerSelectedIds.has(it.id));
+  if (!chosen.length) {
+    const okEmpty = confirm(`No marcaste ningún producto de la lista general.\n\n¿Quieres activar el catálogo propio de "${state.branch}" vacío para agregar tus productos exclusivos uno por uno con "+ Producto CEDIS"?`);
+    if (!okEmpty) return;
+  }
+
+  cedisBranchCatalog = {
+    branch: state.branch,
+    enabled: true,
+    items: chosen
+  };
+
+  // Limpiar cantidades de IDs que ya no estén en el catálogo propio de esta sucursal
+  const validIds = new Set(chosen.map(x => x.id));
+  Object.keys(cedisOrder.quantities || {}).forEach(k => {
+    if (!validIds.has(k)) delete cedisOrder.quantities[k];
+  });
+
+  saveCedisBranchCatalogToCloud(state.branch);
+  saveCedisOrderToCloud();
+  closeModal('cedisBranchPickerModal');
+  activeCedisSection = 'Todos';
+  renderCedisAll();
+  showToast(`Catálogo propio guardado para ${state.branch} (${chosen.length} productos)`);
+}
+
+function disableCustomCedisForBranch() {
+  if (!isAdmin()) return;
+  if (!confirm(`¿Desactivar el catálogo propio de "${state.branch}" y volver a usar el catálogo general de ${cedisCatalog.items.length} productos?`)) return;
+  cedisBranchCatalog = { branch: state.branch, enabled: false, items: [] };
+  saveCedisBranchCatalogToCloud(state.branch);
+  activeCedisSection = 'Todos';
+  renderCedisAll();
+  showToast(`${state.branch} volvió al catálogo general CEDIS`);
+}
+
+function cedisSectionToInvCategory(sec) {
+  const map = {
+    'Carnes y Congelados': 'Carnes',
+    'Aguas': 'Bebidas',
+    'Verduras': 'Verduras',
+    'Refrigerados': 'Lácteos',
+    'Desechable': 'Empaques',
+    'Pan y Abarrotes': 'Aderezos y Abarrotes',
+    'Bebidas y Frappes': 'Bebidas',
+    'Limpieza': 'Limpieza',
+    'Papelería': 'Insumos',
+    'Micheladas': 'Bebidas'
+  };
+  return map[sec] || sec || 'General';
+}
+
+async function syncCedisItemsToBranchInventory() {
+  if (!isAdmin()) return;
+  const srcItems = getActiveCedisItems();
+  if (!srcItems.length) {
+    showToast('La lista de pedidos de esta sucursal está vacía.');
+    return;
+  }
+
+  const replace = confirm(
+    `Se copiarán ${srcItems.length} productos de la lista de Pedidos de "${state.branch}" hacia su Inventario (${state.month}) con cantidades en 0.\n\n• ACEPTAR: REEMPLAZAR el inventario actual de "${state.branch}".\n• CANCELAR: AGREGAR solo los productos que todavía no existan en su inventario.`
+  );
+
+  const existingNames = new Set(state.products.map(p => normalizeMatchText(p.name)));
+  const created = [];
+
+  srcItems.forEach(it => {
+    if (!replace && existingNames.has(normalizeMatchText(it.name))) return;
+    created.push(normalizeProduct({
+      id: uid(),
+      name: it.name,
+      category: cedisSectionToInvCategory(it.section),
+      completeUnit: 'Unidad',
+      hasOpen: false,
+      openUnit: '',
+      equiv: 1,
+      cost: Math.max(0, Number(it.price) || 0),
+      iniComp: 0, iniAb: 0, entComp: 0, entAb: 0, finComp: 0, finAb: 0,
+      updatedBy: currentUser ? currentUser.name : 'Admin',
+      updatedAt: Date.now()
+    }));
+  });
+
+  if (!replace && !created.length) {
+    showToast('Todos esos productos ya existen en el Inventario de ' + state.branch);
+    return;
+  }
+
+  const finalList = replace ? created : [...created, ...state.products];
+  state.products = finalList;
+  await replaceBranchInCloud(state.branch, state.month, finalList);
+  renderAll();
+  switchTab('inventario');
+  showToast(`${created.length} productos copiados al Inventario de ${state.branch}`);
+}
+
+/* CRUD Productos CEDIS (Solo Admin — respeta catálogo propio vs general) */
 function openCedisItemModal(itemId = null) {
   if (!isAdmin()) return;
   const form = document.getElementById('cedisItemForm');
   form.reset();
   document.getElementById('cedisEditId').value = itemId || '';
   const delBtn = document.getElementById('btnDeleteCedisItem');
+  const activeItems = getActiveCedisItems();
+  const scopeTxt = isBranchUsingCustomCedis() ? ` (${state.branch})` : ' (General)';
 
   if (itemId) {
-    const item = cedisCatalog.items.find(x => x.id === itemId);
+    const item = activeItems.find(x => x.id === itemId);
     if (!item) return;
-    document.getElementById('cedisItemModalTitle').textContent = 'Editar Producto CEDIS';
+    document.getElementById('cedisItemModalTitle').textContent = 'Editar Producto CEDIS' + scopeTxt;
     document.getElementById('cedisEditName').value = item.name;
     document.getElementById('cedisEditSection').value = item.section;
     document.getElementById('cedisEditPrice').value = item.price;
     document.getElementById('cedisEditIsAgua').checked = Boolean(item.isAgua);
     delBtn.classList.remove('hidden');
   } else {
-    document.getElementById('cedisItemModalTitle').textContent = 'Agregar Producto CEDIS';
+    document.getElementById('cedisItemModalTitle').textContent = 'Agregar Producto CEDIS' + scopeTxt;
     document.getElementById('cedisEditSection').value =
       (activeCedisSection !== 'Todos' && activeCedisSection !== 'Solo pedidos') ? activeCedisSection : 'Carnes y Congelados';
     document.getElementById('cedisEditPrice').value = '0';
@@ -4845,17 +5339,22 @@ function saveCedisItemForm(e) {
   const isAgua = document.getElementById('cedisEditIsAgua').checked || section === 'Aguas';
   const meta = sectionToExcelMeta(section);
 
+  const isCustom = isBranchUsingCustomCedis();
+  const targetArr = isCustom ? cedisBranchCatalog.items : cedisCatalog.items;
+
   if (id) {
-    const idx = cedisCatalog.items.findIndex(x => x.id === id);
+    const idx = targetArr.findIndex(x => x.id === id);
     if (idx !== -1) {
-      cedisCatalog.items[idx] = normalizeCedisItem({ ...cedisCatalog.items[idx], name, section, price, isAgua, ...meta });
+      targetArr[idx] = normalizeCedisItem({ ...targetArr[idx], name, section, price, isAgua, ...meta });
     }
-    showToast('Producto CEDIS actualizado');
+    showToast(isCustom ? `Producto actualizado solo en ${state.branch}` : 'Producto CEDIS actualizado');
   } else {
-    cedisCatalog.items.push(normalizeCedisItem({ id: 'c_' + Date.now().toString(36), name, section, price, isAgua, ...meta }));
-    showToast('Producto agregado a lista CEDIS');
+    targetArr.push(normalizeCedisItem({ id: 'c_' + Date.now().toString(36), name, section, price, isAgua, ...meta }));
+    showToast(isCustom ? `Producto exclusivo agregado a ${state.branch}` : 'Producto agregado a lista general CEDIS');
   }
-  saveCedisCatalogToCloud();
+
+  if (isCustom) saveCedisBranchCatalogToCloud(state.branch);
+  else saveCedisCatalogToCloud();
   closeModal('cedisItemModal');
   renderCedisAll();
 }
@@ -4863,29 +5362,41 @@ function saveCedisItemForm(e) {
 function deleteCedisItemFromModal() {
   if (!isAdmin()) return;
   const id = document.getElementById('cedisEditId').value;
-  const item = cedisCatalog.items.find(x => x.id === id);
+  const isCustom = isBranchUsingCustomCedis();
+  const targetArr = isCustom ? cedisBranchCatalog.items : cedisCatalog.items;
+  const item = targetArr.find(x => x.id === id);
   if (!item) return;
-  if (!confirm(`¿Eliminar "${item.name}" de la lista de pedidos a CEDIS?`)) return;
-  cedisCatalog.items = cedisCatalog.items.filter(x => x.id !== id);
+
+  const confirmMsg = isCustom
+    ? `¿Quitar "${item.name}" de la lista de pedidos de ${state.branch}? (No afecta a otras sucursales)`
+    : `¿Eliminar "${item.name}" de la lista GENERAL de pedidos a CEDIS?`;
+  if (!confirm(confirmMsg)) return;
+
+  if (isCustom) {
+    cedisBranchCatalog.items = cedisBranchCatalog.items.filter(x => x.id !== id);
+    saveCedisBranchCatalogToCloud(state.branch);
+  } else {
+    cedisCatalog.items = cedisCatalog.items.filter(x => x.id !== id);
+    saveCedisCatalogToCloud();
+  }
   delete cedisOrder.quantities[id];
-  saveCedisCatalogToCloud();
   saveCedisOrderToCloud();
   closeModal('cedisItemModal');
   renderCedisAll();
-  showToast('Producto eliminado de lista CEDIS');
+  showToast(isCustom ? `Quitado de ${state.branch}` : 'Producto eliminado de lista general');
 }
 
 function resetDefaultCedisCatalog() {
   if (!isAdmin()) return;
-  if (!confirm('¿Restaurar la lista oficial de 157 productos y precios de CEDIS? (Tu correo de CEDIS se conservará)')) return;
+  if (!confirm('¿Restaurar la lista GENERAL oficial de 157 productos y precios de CEDIS? (Tu correo de CEDIS y los catálogos propios de sucursales temporales se conservarán)')) return;
   cedisCatalog.items = DEFAULT_CEDIS_ITEMS.map(x => ({ ...x }));
   saveCedisCatalogToCloud();
   renderCedisAll();
-  showToast('Lista oficial CEDIS restaurada (157 productos)');
+  showToast('Lista general oficial CEDIS restaurada (157 productos)');
 }
 
 /* =========================================================
-   GENERADOR EXCEL PEDIDO A CEDIS (SIN COSTOS: SOLO PRODUCTO Y PEDIDO)
+   GENERADOR EXCEL PEDIDO A CEDIS (SIN COSTOS + ADAPTATIVO A CATÁLOGOS REDUCIDOS)
    ========================================================= */
 function formatDateDMYDash(iso) {
   if (!iso || !iso.includes('-')) return String(iso || '').replace(/[^a-zA-Z0-9_-]+/g, '-');
@@ -4903,58 +5414,72 @@ function formatBranchForFilename(name) {
 }
 
 function buildCedisXlsxBlob() {
+  const activeItems = getActiveCedisItems();
   const dateStr = formatDateDMY(cedisOrder.date || getTodayIsoDate());
   const branchName = (state.branch || 'Sucursal').trim();
 
-  const b1Top = cedisCatalog.items.filter(i => i.excelGroup === 'B1_TOP');
-  const b1Ref = cedisCatalog.items.filter(i => i.excelGroup === 'B1_REFRIG');
-  const b1Des = cedisCatalog.items.filter(i => i.excelGroup === 'B1_DESECH');
-  const b2Main = cedisCatalog.items.filter(i => i.excelGroup === 'B2_MAIN');
-  const b3Limp = cedisCatalog.items.filter(i => i.excelGroup === 'B3_LIMP');
-  const b3Papel = cedisCatalog.items.filter(i => i.excelGroup === 'B3_PAPEL');
-  const b3Miche = cedisCatalog.items.filter(i => i.excelGroup === 'B3_MICHE');
+  const b1Top = activeItems.filter(i => i.excelGroup === 'B1_TOP');
+  const b1Ref = activeItems.filter(i => i.excelGroup === 'B1_REFRIG');
+  const b1Des = activeItems.filter(i => i.excelGroup === 'B1_DESECH');
+  const b2Main = activeItems.filter(i => i.excelGroup === 'B2_MAIN');
+  const b3Limp = activeItems.filter(i => i.excelGroup === 'B3_LIMP');
+  const b3Papel = activeItems.filter(i => i.excelGroup === 'B3_PAPEL');
+  const b3Miche = activeItems.filter(i => i.excelGroup === 'B3_MICHE');
 
+  // Solo incluir encabezados de sección que tengan productos en esta sucursal
   const col1Rows = [
     ...b1Top.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'REFRIGERADOS', style: 7 },
-    ...b1Ref.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'DESECHABLE', style: 8 },
-    ...b1Des.map(item => ({ type: 'item', item }))
+    ...(b1Ref.length ? [{ type: 'section', title: 'REFRIGERADOS', style: 7 }, ...b1Ref.map(item => ({ type: 'item', item }))] : []),
+    ...(b1Des.length ? [{ type: 'section', title: 'DESECHABLE', style: 8 }, ...b1Des.map(item => ({ type: 'item', item }))] : [])
   ];
 
   const col2Rows = b2Main.map(item => ({ type: 'item', item }));
 
   const col3Rows = [
     ...b3Limp.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'PAPELERIA', style: 9 },
-    ...b3Papel.map(item => ({ type: 'item', item })),
-    { type: 'section', title: 'INGR. MICHELADAS', style: 10 },
-    ...b3Miche.map(item => ({ type: 'item', item }))
+    ...(b3Papel.length ? [{ type: 'section', title: 'PAPELERIA', style: 9 }, ...b3Papel.map(item => ({ type: 'item', item }))] : []),
+    ...(b3Miche.length ? [{ type: 'section', title: 'INGR. MICHELADAS', style: 10 }, ...b3Miche.map(item => ({ type: 'item', item }))] : [])
   ];
 
-  const maxRow = 4 + Math.max(col1Rows.length, col2Rows.length, col3Rows.length);
+  // Compactar solo los bloques que tengan productos (evita columnas vacías en sucursales reducidas)
+  const activeBlocks = [];
+  if (col1Rows.length) activeBlocks.push({ rows: col1Rows, hdrP: 4, hdrQ: 4, wP: 27 });
+  if (col2Rows.length) activeBlocks.push({ rows: col2Rows, hdrP: 4, hdrQ: 4, wP: 25 });
+  if (col3Rows.length) activeBlocks.push({ rows: col3Rows, hdrP: 5, hdrQ: 6, wP: 24 });
+
+  const maxRow = 4 + Math.max(1, ...activeBlocks.map(b => b.rows.length));
 
   const cellStr = (ref, txt, s) => `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(txt)}</t></is></c>`;
   const cellNum = (ref, val, s) => `<c r="${ref}" s="${s}"><v>${val}</v></c>`;
   const cellFormula = (ref, formula, cachedVal, s) => `<c r="${ref}" s="${s}"><f>${xmlEsc(formula)}</f><v>${cachedVal}</v></c>`;
 
-  // Hoja 1 (MAÑOS): Solo Producto y Pedido en 3 bloques (sin columnas ni filas de costos)
+  // Hoja 1 (MAÑOS): Solo Producto y Pedido (sin columnas ni filas de costos)
   let sheet1RowsXml = '';
-  sheet1RowsXml += `<row r="1" ht="20" customHeight="1">`
-    + cellStr('A1', 'FECHA:', 1)
-    + cellStr('B1', dateStr, 1)
-    + cellStr('D1', 'SUCURSAL:', 1)
-    + cellStr('E1', branchName, 1)
-    + `</row>`;
+  if (activeBlocks.length >= 2) {
+    sheet1RowsXml += `<row r="1" ht="20" customHeight="1">`
+      + cellStr('A1', 'FECHA:', 1)
+      + cellStr('B1', dateStr, 1)
+      + cellStr('C1', 'SUCURSAL:', 1)
+      + cellStr('D1', branchName, 1)
+      + `</row>`;
+  } else {
+    sheet1RowsXml += `<row r="1" ht="20" customHeight="1">`
+      + cellStr('A1', `SUCURSAL: ${branchName}`, 1)
+      + cellStr('B1', dateStr, 1)
+      + `</row>`;
+  }
 
-  sheet1RowsXml += `<row r="3" ht="22" customHeight="1">`
-    + cellStr('A3', 'Producto', 4)
-    + cellStr('B3', 'Pedido', 4)
-    + cellStr('C3', 'Producto', 4)
-    + cellStr('D3', 'Pedido', 4)
-    + cellStr('E3', 'Producto', 5)
-    + cellStr('F3', 'Pedido', 6)
-    + `</row>`;
+  let hdrCells = '';
+  let colsXml = '<cols>';
+  activeBlocks.forEach((blk, bIdx) => {
+    const colP = colLetter(bIdx * 2);
+    const colQ = colLetter(bIdx * 2 + 1);
+    hdrCells += cellStr(`${colP}3`, 'Producto', blk.hdrP) + cellStr(`${colQ}3`, 'Pedido', blk.hdrQ);
+    colsXml += `<col min="${bIdx * 2 + 1}" max="${bIdx * 2 + 1}" width="${blk.wP}" customWidth="1"/>`;
+    colsXml += `<col min="${bIdx * 2 + 2}" max="${bIdx * 2 + 2}" width="12" customWidth="1"/>`;
+  });
+  colsXml += '</cols>';
+  sheet1RowsXml += `<row r="3" ht="22" customHeight="1">${hdrCells}</row>`;
 
   const emitBlockCells = (entry, rNum, colP, colQ) => {
     if (!entry) return '';
@@ -4976,9 +5501,11 @@ function buildCedisXlsxBlob() {
   for (let r = 5; r <= maxRow; r++) {
     const idx = r - 5;
     let cells = '';
-    cells += emitBlockCells(col1Rows[idx], r, 'A', 'B');
-    cells += emitBlockCells(col2Rows[idx], r, 'C', 'D');
-    cells += emitBlockCells(col3Rows[idx], r, 'E', 'F');
+    activeBlocks.forEach((blk, bIdx) => {
+      const colP = colLetter(bIdx * 2);
+      const colQ = colLetter(bIdx * 2 + 1);
+      cells += emitBlockCells(blk.rows[idx], r, colP, colQ);
+    });
     if (cells) {
       sheet1RowsXml += `<row r="${r}">${cells}</row>`;
     }
@@ -4986,14 +5513,7 @@ function buildCedisXlsxBlob() {
 
   const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <cols>
-    <col min="1" max="1" width="27" customWidth="1"/>
-    <col min="2" max="2" width="12" customWidth="1"/>
-    <col min="3" max="3" width="25" customWidth="1"/>
-    <col min="4" max="4" width="12" customWidth="1"/>
-    <col min="5" max="5" width="24" customWidth="1"/>
-    <col min="6" max="6" width="12" customWidth="1"/>
-  </cols>
+  ${colsXml}
   <sheetData>${sheet1RowsXml}</sheetData>
 </worksheet>`;
 
@@ -5009,7 +5529,7 @@ function buildCedisXlsxBlob() {
     + `</row>`;
 
   let r2 = 4;
-  cedisCatalog.items.forEach(it => {
+  activeItems.forEach(it => {
     const qty = Math.max(0, Number(cedisOrder.quantities[it.id]) || 0);
     if (qty <= 0) return;
     sheet2RowsXml += `<row r="${r2}">`
@@ -5235,7 +5755,8 @@ function getAguaShortCode(name) {
 
 /* Enviar Pedido de Aguas al grupo de WhatsApp */
 function sendAguasWhatsApp() {
-  const aguasOrdered = cedisCatalog.items
+  const activeItems = getActiveCedisItems();
+  const aguasOrdered = activeItems
     .filter(item => item.isAgua && (Number(cedisOrder.quantities[item.id]) || 0) > 0)
     .map(item => ({ name: item.name, code: getAguaShortCode(item.name), qty: Number(cedisOrder.quantities[item.id]) || 0 }));
 
